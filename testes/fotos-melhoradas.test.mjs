@@ -1,0 +1,32 @@
+// node testes/fotos-melhoradas.test.mjs <pasta com @electric-sql/pglite>  — testa supabase/fotos-melhoradas.sql numa base temporária, com nomes inventados
+import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const { PGlite } = await import(pathToFileURL(createRequire(process.argv[2] + "/x.js").resolve("@electric-sql/pglite")));
+const rd = f => readFileSync(new URL(f, import.meta.url), "utf8"), db = new PGlite(); await db.exec(rd("base_antes.sql"));
+for (const f of ["pedidos", "acessos", "aceitar-tudo", "email-pedidos", "registo", "repor", "avisos", "poupar", "mais-leve", "enquadramento", "fotos-melhoradas"]) await db.exec(rd("../supabase/" + f + ".sql"));
+await db.query("insert into tree(id,data,rev) values (1,$1,1)", [{ people: { a: { id: "a", given: "Ana" }, b: { id: "b", given: "Rui" } }, marriages: {} }]);
+const O = "data:image/jpeg;base64,AAAA", N = "data:image/jpeg;base64,BBBB";
+await db.exec(`insert into photos(person_id,data) values ('a','${O}'); insert into members(email,role,name) values ('dono@x.pt','admin','D'),('edita@x.pt','editor','E'),('tia@x.pt','approver','T'),('ver@x.pt','viewer','V');
+ insert into guest_links(token,label,can_suggest,trusted) values ('bom','Primos',false,false),('conf','Tios',true,true); insert into guest_links(token,revoked) values ('fora',true); insert into guest_links(token,expires_at) values ('velho',now()-interval '1 day')`);
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("FALHOU", t) } };
+const as = async (who, sql, a = []) => { await db.exec(`select set_config('request.jwt.claims','${who ? JSON.stringify({ email: who }) : ""}',false); set role ${who ? "authenticated" : "anon"}`); try { return (await db.query(sql, a)).rows } catch (e) { return { err: e.message } } finally { await db.exec("reset role") } };
+const one = async (...a) => { const r = await as(...a); return r.err ? r : Object.values(r[0])[0] };
+const de = (await db.query("select left(md5(data),12) h from photos where person_id='a'")).rows[0].h;
+const guarda = (who, p = "a", d = de, x = N) => one(who, "select foto_melhor_guardar($1,$2,$3,.5,.4,1.5,.72)", [p, d, x]), usa = (who, u) => one(who, "select foto_melhor_usar('a',$1)", [u]);
+const lista = (who, t = null) => one(who, "select fotos_melhores($1)", [t]), img = (who, t = null) => one(who, "select fotos_melhores($1,array['a','b'])", [t]), quadro = (who, t = null, z = 2) => one(who, "select foto_melhor_quadro($1,'a',.5,.3,$2)", [t, z]);
+const foto = async () => JSON.stringify([(await db.query("select * from photos")).rows, (await db.query("select * from photos_history")).rows, (await db.query("select * from photo_frames")).rows, (await db.query("select rev,data from tree")).rows, (await db.query("select * from change_log")).rows]), antes = await foto();
+for (const w of ["edita@x.pt", "tia@x.pt", "ver@x.pt", "nada@x.pt", null]) ok((await guarda(w)).err, "não pode guardar: " + w);
+ok((await guarda("dono@x.pt", "b")).err && (await guarda("dono@x.pt", "a", "000000000000")).err && (await guarda("dono@x.pt", "a", de, "javascript:1")).err, "só com a original certa e uma imagem");
+ok(await guarda("dono@x.pt") === true, "quem administra guarda");
+for (const w of ["dono@x.pt", "ver@x.pt"]) { const l = await lista(w), i = await img(w); ok(l.a.u === true && l.a.de === de && !("d" in l.a) && i.a.d === N && i.a.h === l.a.h, "conta recebe: " + w) }
+ok((await lista(null, "bom")).a && (await img(null, "bom")).a.d === N, "link recebe");
+for (const [w, t] of [[null, null], [null, "fora"], [null, "velho"], ["nada@x.pt", null]]) ok(await lista(w, t) === null && await img(w, t) === null, "sem acesso: " + w + t);
+for (const w of ["edita@x.pt", "ver@x.pt", null]) ok((await usa(w, false)).err, "não escolhe: " + w);
+ok(await usa("dono@x.pt", false) === true && (await lista("ver@x.pt")).a.u === false && (await img("dono@x.pt")).a.d === N, "volta à original e a melhorada fica guardada");
+ok(await usa("dono@x.pt", true) === true && (await lista("ver@x.pt")).a.u === true, "volta a usar a melhorada");
+ok(await quadro("edita@x.pt") === true && await quadro(null, "conf") === true && (await quadro("ver@x.pt")).err && (await quadro(null, "bom")).err && (await quadro(null, null)).err && (await quadro("dono@x.pt", null, 0)).err, "enquadrar: quem edita e links de confiança");
+for (const w of ["dono@x.pt", null]) ok((await as(w, "select * from photo_better")).err && (await as(w, "delete from photo_better")).err && (await as(w, "update photo_better set usar=false")).err, "ninguém mexe na tabela à mão: " + w);
+ok(antes === await foto(), "originais, enquadramentos, árvore e registo ficam iguais");
+await db.exec("update photos set data='data:image/jpeg;base64,CCCC' where person_id='a'"); ok(!(await lista("dono@x.pt")).a && !(await img("dono@x.pt")).a, "original trocada: a melhorada deixa de aparecer");
+await db.exec(`update photos set data='${O}' where person_id='a'`); ok((await lista("dono@x.pt")).a, "original de volta: a melhorada também");
+await db.exec("delete from photos where person_id='a'"); ok(!(await lista("dono@x.pt")).a && (await db.query("select count(*)::int c from photo_better")).rows[0].c === 1, "original tirada: não aparece, mas não se apaga");
+console.log(bad ? `${bad} de ${n} falharam` : `${n} certos`); process.exit(bad ? 1 : 0);

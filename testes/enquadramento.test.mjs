@@ -1,0 +1,23 @@
+// node testes/enquadramento.test.mjs <pasta com @electric-sql/pglite>  — testa supabase/enquadramento.sql numa base temporária, com nomes inventados
+import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const { PGlite } = await import(pathToFileURL(createRequire(process.argv[2] + "/x.js").resolve("@electric-sql/pglite")));
+const rd = f => readFileSync(new URL(f, import.meta.url), "utf8"), db = new PGlite(); await db.exec(rd("base_antes.sql"));
+for (const f of ["pedidos", "acessos", "aceitar-tudo", "email-pedidos", "registo", "repor", "avisos", "poupar", "mais-leve", "enquadramento"]) await db.exec(rd("../supabase/" + f + ".sql"));
+await db.query("insert into tree(id,data,rev) values (1,$1,1)", [{ people: { a: { id: "a", given: "Ana" }, b: { id: "b", given: "Rui" } }, marriages: {} }]);
+await db.exec(`insert into photos(person_id,data) values ('a','data:image/jpeg;base64,AAAA'); insert into members(email,role,name) values ('dono@x.pt','admin','D'),('edita@x.pt','editor','E'),('tia@x.pt','approver','T'),('ver@x.pt','viewer','V');
+ insert into guest_links(token,label) values ('bom','Primos'); insert into guest_links(token,revoked) values ('fora',true); insert into guest_links(token,expires_at) values ('velho',now()-interval '1 day')`);
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("FALHOU", t) } };
+const as = async (who, sql, a = []) => { await db.exec(`select set_config('request.jwt.claims','${who ? JSON.stringify({ email: who }) : ""}',false); set role ${who ? "authenticated" : "anon"}`); try { return (await db.query(sql, a)).rows } catch (e) { return { err: e.message } } finally { await db.exec("reset role") } };
+const one = async (...a) => { const r = await as(...a); return r.err ? r : Object.values(r[0])[0] };
+const poe = (who, p = "a", h = "abc1234", x = .3, y = .4, z = 2, r = .75) => one(who, "select photo_frame_save($1,$2,$3,$4,$5,$6)", [p, h, x, y, z, r]), le = (who, t = null) => one(who, "select photo_frames_get($1)", [t]);
+const antes = JSON.stringify([(await db.query("select * from photos")).rows, (await db.query("select * from photos_history")).rows, (await db.query("select rev,data from tree")).rows, (await db.query("select * from change_log")).rows]);
+ok(await poe("edita@x.pt") === true && await poe("dono@x.pt", "a", "abc1234", .5) === true, "quem edita guarda e volta a guardar");
+for (const w of ["tia@x.pt", "ver@x.pt", "fora@x.pt", null]) ok((await poe(w)).err, "sem permissão: " + w);
+ok((await poe("dono@x.pt", "b")).err, "pessoa sem fotografia");
+ok((await poe("dono@x.pt", "a", "abc1234", 1.2)).err && (await poe("dono@x.pt", "a", "abc1234", .5, .5, 0)).err && (await poe("dono@x.pt", "a", "<b>")).err && (await poe("dono@x.pt", "a", "abc1234", NaN)).err, "valores fora do sítio");
+const g = await le("ver@x.pt"); ok(g.a && g.a.x === .5 && g.a.z === 2 && g.a.h === "abc1234" && Object.keys(g).length === 1, "quem vê recebe");
+ok((await le(null, "bom")).a && await le(null) === null && await le(null, "fora") === null && await le(null, "velho") === null && await le("fora@x.pt") === null, "links: só os que valem");
+for (const w of ["dono@x.pt", null]) ok((await as(w, "select * from photo_frames")).err && (await as(w, "insert into photo_frames(person_id,foto,x,y,z,r) values ('a','abcd',.5,.5,1,1)")).err && (await as(w, "delete from photo_frames")).err, "ninguém mexe na tabela à mão: " + w);
+ok((await db.query("select updated_by from photo_frames")).rows[0].updated_by === "dono@x.pt", "fica quem guardou");
+ok(antes === JSON.stringify([(await db.query("select * from photos")).rows, (await db.query("select * from photos_history")).rows, (await db.query("select rev,data from tree")).rows, (await db.query("select * from change_log")).rows]), "fotografias, árvore e registo ficam iguais");
+console.log(bad ? `${bad} de ${n} falharam` : `${n} certos`); process.exit(bad ? 1 : 0);

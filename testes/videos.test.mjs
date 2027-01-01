@@ -1,0 +1,44 @@
+// node testes/videos.test.mjs <pasta com @electric-sql/pglite>  — testa supabase/videos.sql numa base temporária, com nomes inventados
+import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const { PGlite } = await import(pathToFileURL(createRequire(process.argv[2] + "/x.js").resolve("@electric-sql/pglite")));
+const rd = f => readFileSync(new URL(f, import.meta.url), "utf8"), db = new PGlite(); await db.exec(rd("base_antes.sql"));
+for (const f of ["pedidos", "acessos", "aceitar-tudo", "email-pedidos", "registo", "videos"]) await db.exec(rd("../supabase/" + f + ".sql"));
+await db.query("insert into tree(id,data,rev) values (1,$1,1)", [{ people: { a: { id: "a", given: "Amélia" }, b: { id: "b", given: "Rui" } }, marriages: {} }]);
+await db.exec(`insert into members(email,role,name) values ('dono@x.pt','admin','Dono'),('filha@x.pt','viewer','Filha'),('primo@x.pt','editor','Primo'),('tia@x.pt','approver','Tia'); insert into guest_links(token,label,can_suggest,trusted,hide_living) values ('conf','Primos',true,true,false)`);
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("FALHOU", t) } };
+const as = async (who, sql, a = []) => { await db.exec(`select set_config('request.jwt.claims','${who ? JSON.stringify({ email: who }) : ""}',false); set role ${who ? "authenticated" : "anon"}`); try { return (await db.query(sql, a)).rows } catch (e) { return { err: e.message } } finally { await db.exec("reset role") } };
+const one = async (...a) => { const r = await as(...a); return r.err ? r : Object.values(r[0])[0] };
+const poe = (w, id, yt, t, y, p) => one(w, "select video_save($1,$2,$3,$4,$5)", [id, yt, t, y, p]), le = w => one(w, "select videos_get()"), ve = (w, e, v) => one(w, "select video_viewer($1,$2)", [e, v]), mostra = (w, i, s) => one(w, "select video_show($1,$2)", [i, s]);
+const D = "dono@x.pt", Y = "AAAAAAAAAAA", antes = JSON.stringify((await db.query("select rev,data from tree")).rows);
+const v = await poe(D, null, Y, " Casamento ", 1976, ["a", "b", "zz", "a"]); ok(typeof v === "string", "administrador junta");
+const L = await le(D); ok(L.adm && L.l.length === 1 && L.l[0].t === "Casamento" && L.l[0].p.length === 2 && L.q.length === 4, "administrador vê, só com pessoas da árvore");
+for (const w of ["filha@x.pt", "primo@x.pt", "tia@x.pt", "fora@x.pt"]) ok(await le(w) === null, "por marcar não vê: " + w); ok(await le(null) === null, "sem conta e sem link não vê");
+await db.query("update members set person_id='a' where email='primo@x.pt'"); ok(await le("primo@x.pt") === null, "dizer que é da família não chega");
+ok(await ve(D, "FILHA@x.pt", true) === true, "marcar"); const F = await le("filha@x.pt"); ok(F.l.length === 1 && !F.adm && !F.q && !JSON.stringify(F).includes("@"), "marcada vê, sem emails"); ok(await le("primo@x.pt") === null, "os outros continuam sem ver");
+for (const w of ["filha@x.pt", "primo@x.pt", "tia@x.pt", null]) ok((await poe(w, null, "BBBBBBBBBBB", "x", null, ["a"])).err && (await mostra(w, v, false)).err && (await ve(w, "primo@x.pt", true)).err && (await as(w, "select * from videos")).err && (await as(w, "select * from video_viewers")).err && (await as(w, "insert into video_viewers values ('primo@x.pt')")).err, "só o administrador mexe: " + w);
+ok((await as(D, "delete from videos")).err, "nem o administrador apaga");
+for (const [yt, t, y, p] of [["https://x", "x", null, ["a"]], ["BBBBBBBBBB\"", "x", null, ["a"]], ["BBBBBBBBBBB", " ", null, ["a"]], ["BBBBBBBBBBB", "x", null, ["zz"]], ["BBBBBBBBBBB", "x", null, []], ["BBBBBBBBBBB", "x", 12, ["a"]], [Y, "x", null, ["a"]]]) ok((await poe(D, null, yt, t, y, p)).err, "recusa " + JSON.stringify([yt, t, y, p]));
+ok(await poe(D, v, Y, "Outro título", null, ["b"]) === v && (await le(D)).l[0].t === "Outro título", "corrigir");
+ok(await mostra(D, v, false) === true && (await le("filha@x.pt")).l.length === 0 && (await le(D)).l[0].h === true && await mostra(D, v, true) === true && (await le("filha@x.pt")).l.length === 1, "retirar e voltar a mostrar");
+ok(await ve(D, "filha@x.pt", false) === true && await le("filha@x.pt") === null, "desmarcar"); ok((await ve(D, "ninguem@x.pt", true)).err, "conta que não existe");
+ok(antes === JSON.stringify((await db.query("select rev,data from tree")).rows), "a árvore não muda");
+// 'familia': quem descende dos avós de quem aparece, e os cônjuges
+const G = (id, father = null, mother = null, spouses = []) => ({ id, given: id, father, mother, spouses });
+const L2 = [G("bisa"), G("avo", "bisa"), G("ava"), G("pai", "avo", "ava", ["mae"]), G("mae", null, null, ["pai"]), G("tio", "avo", "ava", ["tia", "ex"]), G("tia", "sogro", null, ["tio"]), G("ex", null, null, ["tio"]), G("sogro"), G("primo", "tio", "tia"), G("neto", "primo"), G("noivo", null, null, ["neta"]), G("neta", "primo", null, ["noivo"]), G("longe", "bisa"), G("longe2", "longe"), G("outra")];
+await db.query("update tree set data=$1", [{ people: Object.fromEntries(L2.map(x => [x.id, x])), marriages: { "ex|tio": { status: "divorciados" } } }]); const antes2 = JSON.stringify((await db.query("select rev,data from tree")).rows);
+await db.exec("delete from videos; update members set person_id=null; insert into guest_links(token,label,can_suggest,trusted,revoked,expires_at) values ('velho','x',true,true,true,null),('fim','x',true,true,false,now()-interval '1 day')");
+const poeW = (w, yt, p, q) => one(w, "select video_save(null,$1,'Festa',null,$2,$3)", [yt, p, q]), leP = (w, tk, p) => one(w, "select videos_get($1,$2)", [tk, p]);
+await poeW(D, "CCCCCCCCCCC", ["outra"], "direta"); ok(await leP(null, "conf", "outra") === null, "vídeo só da família direta não abre por link");
+await poeW(D, Y, ["pai", "mae"], "familia"); ok((await poeW(D, "DDDDDDDDDDD", ["pai"], "todos")).err, "público desconhecido é recusado");
+for (const p of ["pai", "mae", "avo", "ava", "bisa_nao", "tio", "tia", "primo", "neto", "neta", "noivo"]) { const x = await leP(null, "conf", p); p === "bisa_nao" ? ok(x === null, "pessoa que não existe") : ok(x && x.l.length === 1 && x.l[0].yt === Y && !x.adm && !x.q && !JSON.stringify(x).includes("@"), "link: é da família: " + p) }
+for (const p of ["ex", "sogro", "outra", "", null]) ok(await leP(null, "conf", p) === null, "link: não é da família: " + p);
+ok((await leP(null, "conf", "longe2"))?.l.length === 1, "descende dos avós do noivo: é da família");
+for (const k of ["velho", "fim", "inventado", ""]) ok(await leP(null, k, "pai") === null, "link sem validade: " + k);
+ok(await leP("primo@x.pt", null, "outra") === null && (await leP("primo@x.pt", null, "primo")).l.length === 1, "conta: conforme quem é"); await db.exec("update members set person_id='neto' where email='primo@x.pt'"); ok((await le("primo@x.pt")).l.length === 1, "conta: usa a pessoa guardada");
+await ve(D, "filha@x.pt", true); ok((await le("filha@x.pt")).l.length === 2, "conta marcada vê os dois públicos"); ok((await leP(D, null, null)).l.length === 2, "administrador vê tudo");
+for (const w of ["primo@x.pt", null]) ok((await as(w, "select video_familia('pai')")).err, "a regra não se pergunta por fora");
+const cp = "data:image/jpeg;base64,AAAA", idY = (await le(D)).l.find(x => x.yt === Y).id, poeC = (w, c) => one(w, "select video_cover($1,$2)", [idY, c]);
+ok(await poeC(D, cp) === true && (await leP(null, "conf", "pai")).l[0].c === cp, "capa"); for (const w of ["primo@x.pt", "filha@x.pt", null]) ok((await poeC(w, cp)).err, "só o administrador põe a capa"); for (const c of ["https://x/y.jpg", 'data:image/jpeg;base64,A"onerror=', "data:image/svg+xml;base64,AAAA"]) ok((await poeC(D, c)).err, "capa recusada");
+const fv = (await le(D)).l.find(x => x.yt === Y).id; await mostra(D, fv, false); ok(await leP(null, "conf", "pai") === null, "retirado, a família deixa de ver"); await mostra(D, fv, true);
+ok(antes2 === JSON.stringify((await db.query("select rev,data from tree")).rows), "a árvore não muda (família)");
+console.log(bad ? `${bad} de ${n} falharam` : `${n} certos`); process.exit(bad ? 1 : 0);

@@ -1,0 +1,34 @@
+// node testes/alteracoes.test.mjs <pasta com @electric-sql/pglite>  — testa supabase/alteracoes-da-ficha.sql e hora-do-nascimento.sql, com nomes inventados
+import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const { PGlite } = await import(pathToFileURL(createRequire(process.argv[2] + "/x.js").resolve("@electric-sql/pglite")));
+const rd = f => readFileSync(new URL(f, import.meta.url), "utf8"), db = new PGlite();
+for (const f of ["base_antes.sql", ...["pedidos", "acessos", "aceitar-tudo", "email-pedidos", "registo", "repor", "avisos", "poupar", "mais-leve", "mais-tempo", "gravar-so-o-que-mudou", "alteracoes-da-ficha", "hora-do-nascimento"].map(x => "../supabase/" + x + ".sql")]) await db.exec(rd(f));
+const P = (id, given, date, x = {}) => ({ id, given, surname: "Exemplo", sex: "F", birth: { date, place: "" }, death: null, father: null, mother: null, spouses: [], notes: "", ...x });
+const people = { a1: P("a1", "Antiga", "1850", { spouses: ["b1", "v1"] }), b1: P("b1", "Barão", "1848", { spouses: ["a1"] }), v1: P("v1", "Viva", "1990", { spouses: ["a1"] }) };
+await db.query("insert into tree(id,data,rev) values (1,$1,1)", [{ people, marriages: {} }]);
+await db.exec("insert into members(email,role,name) values ('dono@x.pt','admin','Dono'),('edita@x.pt','editor','Edita'),('semnome@x.pt','editor',null),('ver@x.pt','viewer','Ver'); insert into guest_links(token,label,can_suggest,hide_living,revoked,expires_at) values ('esconde','L',true,true,false,null),('tudo','L',true,false,false,null),('fora','L',true,false,true,null),('velho','L',true,false,false,now()-interval '1 day')");
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("FALHOU", t) } };
+const as = async (who, sql, a = []) => { await db.exec(`select set_config('request.jwt.claims','${who ? JSON.stringify({ email: who }) : ""}',false); set role ${who ? "authenticated" : "anon"}`); try { return (await db.query(sql, a)).rows } catch (e) { return { err: e.message } } finally { await db.exec("reset role; select set_config('request.jwt.claims','',false)") } };
+const save = async (who, f) => { const t = (await db.query("select data,rev from tree")).rows[0]; f(t.data); const r = await as(who, "select save_tree($1,$2,$3)", [t.data, t.rev, +t.rev + 1]); if (r.err) console.log(r.err) };
+const lo = async (who, tok, id, q = 16) => { const r = await as(who, "select person_log($1,$2,$3) r", [tok, id, q]); return r.err ? r : r[0].r };
+await save("edita@x.pt", d => { d.people.a1.notes = "nota" }); await save("semnome@x.pt", d => { d.people.a1.birth.place = "Terra" }); await save("edita@x.pt", d => { d.people.v1.birth.date = "3 MAR 1991" });
+await save("edita@x.pt", d => { d.marriages["a1|b1"] = { date: "1870", place: "" } }); await save("edita@x.pt", d => { d.marriages["a1|v1"] = { date: "2 FEB 2015", place: "" } });
+const t = JSON.stringify, cas = r => r.l.filter(x => x.fields["casamento.date"]).length;
+let r = await lo("ver@x.pt", null, "a1"); ok(r.l.length === 4 && r.l[0].at >= r.l[3].at, "quem tem conta vê tudo, do mais recente para o mais antigo"); ok(!t(r).includes("@") && t(r).includes("Alguém da família") && t(r).includes("Edita"), "nomes sim, emails não");
+ok(cas(await lo("ver@x.pt", null, "b1")) === 1 && cas(await lo("ver@x.pt", null, "v1")) === 1, "casamento aparece no segundo do casal"); ok((await lo("ver@x.pt", null, "v1")).l.length === 2, "vivos: conta vê");
+ok((await lo("ver@x.pt", null, "a1", 2)).l.length === 2, "limite");
+r = await lo(null, "esconde", "v1"); ok(r.vivo && r.l.length === 0, "link que esconde: nada de vivos"); r = await lo(null, "esconde", "a1"); ok(r.l.length === 3 && !t(r).includes("2015") && !t(r).includes("@"), "nem o casamento de um vivo na ficha do outro"); ok(cas(await lo(null, "esconde", "b1")) === 1, "casamento de dois falecidos aparece");
+ok((await lo(null, "esconde", "nada")).vivo, "pessoa que não existe"); ok((await lo(null, "tudo", "v1")).l.length === 2, "link que mostra tudo");
+for (const x of ["fora", "velho", "inventado", null]) ok(await lo(null, x, "a1") === null, "sem acesso: " + x); ok(await lo("estranho@x.pt", null, "a1") === null, "conta por autorizar não vê");
+ok((await as("ver@x.pt", "select * from change_log")).length === 0, "a tabela continua fechada");
+// hora do nascimento
+await save("edita@x.pt", d => { d.people.v1.hora = "14:30"; d.people.a1.hora = "03:05" });
+ok((await lo("ver@x.pt", null, "v1")).l[0].fields.hora?.[1] === "14:30", "a hora fica no registo");
+const gt = async k => (await as(null, "select guest_tree($1) r", [k]))[0].r.data.people, ts = async k => t((await as(null, "select tree_sync($1,'{}') r", [k]))[0].r);
+let g = await gt("esconde"); ok(!("hora" in g.v1) && g.a1.hora === "03:05", "link que esconde: sem a hora dos vivos"); ok((await gt("tudo")).v1.hora === "14:30", "link que mostra tudo");
+let y = await ts("esconde"); ok(y.includes("03:05") && !y.includes("14:30"), "o mesmo ao sincronizar"); ok((await ts("tudo")).includes("14:30"), "sincronizar com tudo");
+const ped = async (h, kind = "edit", x = {}) => { const r = await as(null, "select guest_request('tudo','Rita E.',$1,'v1',$2,'','r@exemplo.pt') r", [kind, { hora: h, ...x }]); return r.err || r[0].r.status };
+ok(/14:30/.test(await ped("25:00")) && /14:30/.test(await ped("três")), "hora inválida é recusada"); await db.exec("update guest_links set trusted=true; update tree_settings set auto_accept=true, auto_all=true");
+ok(await ped("23:59") === "aceite" && (await db.query("select data#>>'{people,v1,hora}' h from tree")).rows[0].h === "23:59", "pedido com hora entra na ficha");
+ok(await ped("07:15", "add", { rel: "child", given: "Nova", surname: "Exemplo" }) === "aceite" && (await db.query("select count(*)::int n from tree, jsonb_each(data->'people') e where e.value->>'hora'='07:15'")).rows[0].n === 1, "pessoa nova com hora");
+console.log(bad ? bad + " FALHAS" : n + " verificações certas"); process.exit(bad ? 1 : 0);

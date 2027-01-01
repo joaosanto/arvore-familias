@@ -1,0 +1,9 @@
+{
+  "nome": "Árvore da Família Exemplo",
+  "descricao": "A árvore da nossa família: quem é quem, datas, lugares e fotografias. Só para a família.",
+  "site": "https://arvore.exemplo.pt",
+  "supabase": { "url": "https://O-TEU-PROJETO.supabase.co", "key": "sb_publishable_A_TUA_CHAVE_PUBLICA" },
+  "dono": { "nome": "Nome do Dono", "email": "dono@exemplo.pt" },
+  "terras": [["vila ficticia", "Vila Fictícia", 39.5, -8.0]],
+  "textosDasTerras": { "Vila Fictícia": "Uma frase sobre a terra." }
+}

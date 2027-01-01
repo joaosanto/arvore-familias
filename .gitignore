@@ -1,0 +1,10 @@
+.vercel
+.env*
+/testes/dados/
+/familia.json
+/publicar/
+/instalar.sql
+/avisos-relogio.sql
+.DS_Store
+node_modules
+musica.mp3
