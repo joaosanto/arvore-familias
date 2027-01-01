@@ -215,3 +215,8 @@ Código comum a todas as famílias: `index.html`, sem compilação. Responder em
 - Tocar em quem está ao lado traz essa pessoa para a frente (`traz()`): passa a ser a `base` (os antepassados contam-se dela) e, em vez dos irmãos, aparecem o cônjuge e os filhos (`fam`). «Voltar» repõe tudo (`hist` guarda base, caminho, legenda e `fam`). `raiz` é quem abriu a vista. A ficha abre-se tocando em quem está à frente ou em «Ver ficha».
 - Em `compor()`, quem muda de papel continua a ser a mesma figura (procura por pessoa), para andar até ao lugar novo.
 - Fios de luz dos pais também aos irmãos; a um meio-irmão, só do lado em que o é.
+
+## Telemóvel (01-01-2027)
+- A app foi pensada para computador. No telemóvel, à entrada, aparece o aviso `#avTel` até se tocar em «Percebi»; fica lembrado nesse aparelho (`LS-aviso-tel`). Não aparece por cima do ecrã de entrada nem dos ecrãs inteiros.
+- Regras só para o `<header>` da app escrevem-se com `body>header` ou `.ilhas>header`: a capa do Livro também é um `<header>`.
+- Experimentar sempre em 390×844, 360×640 e deitado (740×360).

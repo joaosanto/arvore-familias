@@ -887,13 +887,13 @@ body>nav button[aria-current="true"]{background:#F6F1E8;color:#1F1B16}
 .il-c,.il-m{display:none}
 body.ilhas{--vd:color-mix(in srgb,var(--sheet) 60%,transparent);--vs:0 0 0 1px var(--rule),0 8px 24px -14px rgba(0,0,0,.6);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 body.ilhas:not(:has(.aviso-pub:not([hidden]))){padding-bottom:0}
-body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas header .who,.ilhas header .cagente,.ilhas header .autopill:not(.resume,.conflict),.ilhas .onde .tx,.ilhas .fab,.ilhas .aniv,.ilhas .canvas .vista{background:var(--bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:var(--bar-s);color:var(--ink)}
+body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas>header .who,.ilhas>header .cagente,.ilhas>header .autopill:not(.resume,.conflict),.ilhas .onde .tx,.ilhas .fab,.ilhas .aniv,.ilhas .canvas .vista{background:var(--bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:var(--bar-s);color:var(--ink)}
 /* o que flutua é da mesma peça do menu: escuro nos dois temas */
-.ilhas .il-c,.ilhas header,.ilhas .il-m,.ilhas .onde,.ilhas .fab,.ilhas .aniv,.ilhas .canvas .vista{--ink:#F6F1E8;--muted:#CFC4B3;--paper:#1D1A16;--sheet:#2C2721;--field:rgba(255,255,255,.07);--rule:rgba(255,255,255,.1);--line:rgba(255,255,255,.22);--gold:#C9A66B;--accent:#D9B87C;color-scheme:dark}
+.ilhas .il-c,.ilhas>header,.ilhas .il-m,.ilhas .onde,.ilhas .fab,.ilhas .aniv,.ilhas .canvas .vista{--ink:#F6F1E8;--muted:#CFC4B3;--paper:#1D1A16;--sheet:#2C2721;--field:rgba(255,255,255,.07);--rule:rgba(255,255,255,.1);--line:rgba(255,255,255,.22);--gold:#C9A66B;--accent:#D9B87C;color-scheme:dark}
 @media (prefers-reduced-transparency:reduce){body.ilhas{--vd:var(--sheet)}}
-.ilhas header{position:fixed;z-index:4;top:calc(12px + var(--st));right:calc(12px + var(--sr));padding:0;gap:8px;pointer-events:none}.ilhas header>*{pointer-events:auto;margin:0!important}
-.ilhas header .who,.ilhas header .cagente,.ilhas header .autopill,.ilhas header .undo-btn{min-height:44px}
-.ilhas header .who{max-width:none;flex:none}.ilhas header .who:has(.av){padding:5px}.ilhas header .who:has(.av) span:last-child,.ilhas header .who:has(.av)::after{display:none}.ilhas header .who .av{flex-basis:34px;width:34px;height:34px}
+.ilhas>header{position:fixed;z-index:4;top:calc(12px + var(--st));right:calc(12px + var(--sr));padding:0;gap:8px;pointer-events:none}.ilhas>header>*{pointer-events:auto;margin:0!important}
+.ilhas>header .who,.ilhas>header .cagente,.ilhas>header .autopill,.ilhas>header .undo-btn{min-height:44px}
+.ilhas>header .who{max-width:none;flex:none}.ilhas>header .who:has(.av){padding:5px}.ilhas>header .who:has(.av) span:last-child,.ilhas>header .who:has(.av)::after{display:none}.ilhas>header .who .av{flex-basis:34px;width:34px;height:34px}
 .ilhas #cheioBt{border:0;border-radius:999px;min-height:44px;min-width:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 13.5px var(--sans);white-space:nowrap}.ilhas #cheioBt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ilhas .tools,.ilhas .canvas .hint{display:none}
 .ilhas .canvas{border-top:0}
@@ -915,26 +915,26 @@ body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas hea
 .ilhas .canvas .fab{right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));flex-direction:row;border-radius:22px}.ilhas .fab button{width:46px;height:44px}.ilhas .fab button+button{border-top:0;border-left:1px solid var(--rule)}
 @media (min-width:700px){
   .ilhas .onde{display:none}
-  .ilhas header,.ilhas .il-c{top:calc(12px + var(--st));height:64px;padding:6px;gap:4px}
+  .ilhas>header,.ilhas .il-c{top:calc(12px + var(--st));height:64px;padding:6px;gap:4px}
   .ilhas .il-c{border-radius:32px;background:var(--bar);box-shadow:var(--bar-s);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   /* o fundo vai à parte: um filtro no próprio cabeçalho deslocava o símbolo, que é fixo */
-  .ilhas header::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:32px;background:var(--bar);box-shadow:var(--bar-s);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  body.ilhas .il-c>*,body.ilhas header>:is(.who,.cagente,#cheioBt,.autopill:not(.resume,.conflict)){background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  body.ilhas .il-c>*,body.ilhas header>:not(.brand){height:52px;min-height:0;border-radius:26px}
+  .ilhas>header::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:32px;background:var(--bar);box-shadow:var(--bar-s);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  body.ilhas .il-c>*,body.ilhas>header>:is(.who,.cagente,#cheioBt,.autopill:not(.resume,.conflict)){background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.ilhas .il-c>*,body.ilhas>header>:not(.brand){height:52px;min-height:0;border-radius:26px}
   body.ilhas .il-c .centro{background:var(--field);justify-content:center;padding:0 18px}body.ilhas .il-c .centro:focus-within{box-shadow:0 0 0 1.5px var(--gold)}
   body.ilhas .il-c #ondeEu{background:var(--gold)}
-  body.ilhas .il-c .il-bt:hover,body.ilhas header>:is(.who,.cagente,#cheioBt):hover{background:var(--field)}
+  body.ilhas .il-c .il-bt:hover,body.ilhas>header>:is(.who,.cagente,#cheioBt):hover{background:var(--field)}
   body.ilhas .il-c .il-bt[aria-expanded="true"]{background:#F6F1E8;color:#1D1A16}.il-bt[aria-expanded="true"]::after{color:inherit}
-  .ilhas header .who:has(.av){padding:6px}.ilhas header .who .av{flex-basis:40px;width:40px;height:40px}
+  .ilhas>header .who:has(.av){padding:6px}.ilhas>header .who .av{flex-basis:40px;width:40px;height:40px}
   .ilhas .il-m:not([hidden]){border-radius:28px;padding:8px 18px 18px}
   .ilhas .canvas .vista{top:auto;bottom:calc(12px + var(--sb));min-height:44px}
 }
 @media (min-width:700px) and (max-width:899px){.ilhas .canvas .vista{left:12px;right:auto;transform:none}}
-@media (max-width:1399px){.ilhas header #cheioBt{padding:0}.ilhas header #cheioBt span{display:none}}
+@media (max-width:1399px){.ilhas>header #cheioBt{padding:0}.ilhas>header #cheioBt span{display:none}}
 @media (max-width:699px){
   body.ilhas:has(.aviso-pub:not([hidden])){padding-bottom:calc(84px + var(--sb))}body.ilhas:has(.aviso-pub:not([hidden])) .canvas .fab{bottom:12px}
-  .ilhas header .brand{display:none}
-  .ilhas header .undo-btn{position:fixed;left:calc(12px + var(--sl));bottom:calc(84px + var(--sb))}
+  .ilhas>header .brand{display:none}
+  .ilhas>header .undo-btn{position:fixed;left:calc(12px + var(--sl));bottom:calc(84px + var(--sb))}
   .ilhas .canvas .fab{bottom:calc(84px + var(--sb))}
   .ilhas .il-c{left:auto;right:calc(64px + var(--sr))}
   .ilhas .onde{position:absolute;z-index:3;top:calc(12px + var(--st));left:calc(12px + var(--sl));right:calc(164px + var(--sr));padding:0;border:0;gap:8px;pointer-events:none}
@@ -973,6 +973,30 @@ body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas hea
 .qd h2{margin:0 0 4px;font:500 24px/1.2 var(--serif)}.qd p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.45}.qd label,.qd .rt{display:block;margin:14px 0 6px;font:600 12.5px var(--sans);color:var(--muted)}.qd input{width:100%;min-height:44px;border:0;border-radius:12px;padding:0 12px;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--line);font:500 16px var(--serif);color:var(--ink)}
 .qd .seg{width:100%}.qd .seg button{flex:1;min-height:40px;padding:4px 6px}.qd .btns{margin-top:20px}
 @media (max-width:699px){.qd{grid-template-columns:1fr;gap:14px;padding:16px}.qd-v{padding:12px}.qd-v canvas{max-height:44dvh}}
+/* ---------- telemóvel: aviso à entrada, edição com o dedo e ecrã deitado (01-01-2027) ---------- */
+.av-tel{--ink:#F6F1E8;--muted:#D8CEBE;display:none}
+.av-tel b{display:block;font:500 18px/1.25 var(--serif);margin-bottom:3px}.av-tel p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.av-tel button{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:#F6F1E8;color:#1F1B16;font:600 14.5px var(--sans)}
+@media (max-width:699px),(max-height:480px) and (pointer:coarse){
+  .av-tel:not([hidden]){display:flex;align-items:center;gap:14px;position:fixed;z-index:4;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;padding:16px;border-radius:22px;color:var(--ink);background:linear-gradient(180deg,#4A433A,#2C2721);box-shadow:var(--bar-s),var(--shadow-lg);color-scheme:dark}
+  body:has(#gate:not([hidden])) .av-tel,.com-ecra .av-tel{display:none}
+}
+#qe .qe-b{display:none}
+@media (max-width:699px),(pointer:coarse){
+  #qe{width:min(268px,calc(100vw - 32px));gap:9px}#qe input{font-size:17px;min-height:46px;padding:8px 12px}#qe .sx button{min-height:44px;font-size:14px}#qe small{display:none}#qe .more{min-height:44px;font-size:14px}
+  #qe .qe-b{display:flex;gap:6px}#qe .qe-b button{flex:1;border:0;border-radius:999px;min-height:46px;font:600 14.5px var(--sans);background:var(--paper);color:var(--ink)}#qe .qe-b [data-qk="ok"]{background:var(--ink);color:var(--paper)}
+}
+@media (max-height:480px){#qe{width:min(440px,calc(100vw - 32px));display:grid;grid-template-columns:1fr 1fr}#qe[hidden]{display:none}#qe small{display:none}#qe .more{align-self:center}#qe .qe-b{grid-column:1/-1}.ilhas .aniv{display:none}.sheet .hd .av{width:96px;height:110px}.lv-capa{min-height:0}.lv-capa .av{width:150px}}
+@media (min-width:700px) and (max-height:480px){
+  html{scroll-padding-top:72px}body{--bw:0px;--dk:46px}body>header .brand{display:none}
+  body>nav{top:calc(8px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));height:52px;padding:4px}body>nav button{border-radius:22px}body>nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body>nav svg{width:22px;height:22px}
+  body>header{min-height:68px;padding-top:8px;padding-bottom:8px}
+  .ilhas>header,.ilhas .il-c{top:calc(8px + env(safe-area-inset-top,0px));height:52px;padding:4px}body.ilhas .il-c>*,body.ilhas>header>:not(.brand){height:44px}.ilhas>header .who:has(.av){padding:5px}.ilhas>header .who .av{flex-basis:34px;width:34px;height:34px}
+  body.ilhas .il-c .centro{width:134px;padding:0 14px}body.ilhas .il-c .il-bt{padding:0 12px}
+  .ilhas .il-m:not([hidden]){max-height:calc(100% - 76px)}.ilhas #quadroBt,.ct-note,#ctWhere{display:none}
+  #casas3d .k3-il{top:calc(8px + env(safe-area-inset-top,0px));right:calc(72px + env(safe-area-inset-right,0px));height:52px;padding:4px}#casas3d .k3-il #k3busca{width:150px}#casas3d .k3-il #k3q,#casas3d .k3-il #k3op{height:44px}#casas3d #k3menu{top:60px;max-height:calc(100dvh - 84px);overflow:auto}.casas-on .k3-cab{top:calc(72px + env(safe-area-inset-top,0px))}
+  .av-tel:not([hidden]){bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -1080,6 +1104,7 @@ body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas hea
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="aviso-pub" id="avisoPub" role="status" hidden></div><div class="aviso-pub" id="rasc" role="status" hidden></div>
+<div class="av-tel" id="avTel" role="status" hidden><div><b>Feita para computador</b><p>No telemóvel também funciona, mas num ecrã grande vê-se muito melhor.</p></div><button type="button">Percebi</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script id="sb-lib" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script id="online-config">window.ARVORE_ONLINE=null;</script>
@@ -2182,7 +2207,10 @@ function fit(){const w=stg.offsetWidth,h=stg.offsetHeight,cw=cv.clientWidth,[bt,
   sc=Math.min(1,Math.max(.06,Math.min(cw/w,ch/h)));tx=(cw-w*sc)/2;ty=bt+Math.max(0,(ch-h*sc)/2);apply()}
 // quando tudo junto fica ilegível, abre na pessoa central, com os pais (ou os filhos) à vista
 const small=()=>cv.clientWidth<700;
-function autoFit(){fit();if(sc<.5)near(view==="desc"?S.root:focusId())}
+function autoFit(){fit();
+  // a roda inteira num telemóvel não se lê: abre no centro, com pais e avós; o botão de ver tudo mostra-a toda
+  if(wheelMode){if((small()||innerHeight<=480)&&sc<.6){const w=stg.offsetWidth,[bt,bb]=bordas();sc=Math.min(.78,cv.clientWidth/500,Math.max(.6,cv.clientHeight/500));tx=(cv.clientWidth-w*sc)/2;ty=bt+(cv.clientHeight-bt-bb)/2-w/2*sc;apply()}return}
+  if(sc<.5)near(view==="desc"?S.root:focusId())}
 function near(id){const el=cardEl(id)||stg.querySelector(".card");if(!el)return;const p=localPos(el),pid=el.dataset.id;
   const W=el.offsetWidth,H=el.offsetHeight,cw=cv.clientWidth-24,[bt,bb]=bordas(),vh=cv.clientHeight-bt-bb,ch=vh-(ILHAS?40:130);
   // o familiar mais perto, se couber no ecrã sem ficar ilegível
@@ -2285,6 +2313,7 @@ function currentHtml(rev){
   clone.querySelectorAll('.ecra,#emDlg,#quadroDlg,#k3css,script[src="casas.js"],script[src="ceu.js"],script[src="rostos.js"]').forEach(el=>el.remove());["header","#tabs","main"].forEach(s=>{const el=q(s);if(el)el.removeAttribute("inert")});if(wheelMode){q("#menuRoda").setAttribute("aria-current","false");q('nav [data-tab="tree"]').setAttribute("aria-current","true");q("#quadroBt").hidden=true}q("body").classList.remove("com-ecra","livro-on","casas-on");clone.classList.remove("livro-on");q("#sheet").setAttribute("inert","");
   const q2=q("#q");if(q2)q2.removeAttribute("value");
   // garantir que a cópia abre sempre na vista Linear (a Roda é só um estado visual em memória)
+  {const el=q("#avTel");if(el)el.hidden=true}
   ["#qh","#qe"].forEach(s=>{const el=q(s);if(el){el.hidden=true;el.innerHTML=""}});
   ["#online-config","#sb-lib","#gate","#onlineBox"].forEach(s=>{const el=q(s);if(el)el.remove()});clone.querySelector("body").classList.remove("online","ro");
   const wsvg=q("#wheelSvg");if(wsvg){wsvg.innerHTML="";wsvg.style.display="none"}
@@ -2519,10 +2548,12 @@ function openQE(id,isNew,anchor){hideQH();const p=P(id),el=cardEl(id);
   qe.innerHTML=`<input name="g" placeholder="Nome próprio" autocomplete="off" value="${esc(p.given)}"><input name="s" placeholder="Apelidos" autocomplete="off" value="${esc(p.surname)}">
    <div class="sx"><button type="button" data-sx="M" aria-pressed="${p.sex==="M"}">Homem</button><button type="button" data-sx="F" aria-pressed="${p.sex==="F"}">Mulher</button></div>
    <small>Enter guarda · Esc ${isNew?"desfaz":"cancela"}${sib?"<br>⌘ Enter guarda e junta irmão(ã)":""}</small>
-   <button type="button" class="more">Mais detalhes (datas, fotografia…)</button>`;
+   <button type="button" class="more">Mais detalhes (datas, fotografia…)</button>
+   <div class="qe-b"><button type="button" data-qk="x">${isNew?"Desfazer":"Cancelar"}</button><button type="button" data-qk="ok">Guardar</button></div>`;
   Object.assign(qe.style,{left:(pos.x+el.offsetWidth/2-98)+"px",top:(pos.y+112)+"px"});
   Object.assign(qe.dataset,{id,isNew:isNew?"1":"",anchor:anchor||id,sex:p.sex});
   qe.hidden=false;
+  qe.style.transform="";if(small()||matchMedia("(pointer:coarse)").matches){qe.style.left=pos.x+el.offsetWidth/2-qe.offsetWidth/2+"px";qe.style.transformOrigin="50% 0";qe.style.transform=`scale(${1/sc})`}
   const r=qe.getBoundingClientRect(),cr=cv.getBoundingClientRect();let dx=0,dy=0;
   if(r.right>cr.right-8)dx=cr.right-8-r.right;if(r.left<cr.left+8)dx=cr.left+8-r.left;
   if(r.bottom>cr.bottom-8-bordas()[1])dy=cr.bottom-8-bordas()[1]-r.bottom;if(r.top<cr.top+8+bordas()[0])dy=cr.top+8+bordas()[0]-r.top;
@@ -2552,7 +2583,7 @@ if(qh&&qe){
   qe.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
   qe.addEventListener("click",e=>{const sx=e.target.closest("[data-sx]");
     if(sx){qe.dataset.sex=sx.dataset.sx;qe.querySelectorAll("[data-sx]").forEach(x=>x.setAttribute("aria-pressed",x===sx));return}
-    if(e.target.closest(".more"))commitQE(false,true)});
+    if(e.target.closest(".more"))return commitQE(false,true);const q=e.target.closest("[data-qk]");if(q)q.dataset.qk==="ok"?commitQE(false):cancelQE()});
   qe.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commitQE(e.metaKey||e.ctrlKey)}
     else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();cancelQE()}});
   qe.addEventListener("focusout",e=>{if(qe.contains(e.relatedTarget))return;setTimeout(()=>{if(!qe.hidden&&!qe.contains(document.activeElement))commitQE(false)},120)});
@@ -4693,6 +4724,10 @@ $("#sheetBody").addEventListener("click",async e=>{const b=e.target.closest("[da
   if("vd"in d)return v&&abre(v);if("vdq"in d)return quemVe();if("vded"in d)return edita(v,P($("#sheetBody").dataset.id));
   if(!v||!v.h&&!confirm("Retirar este vídeo? Deixa de aparecer à família, mas não se apaga."))return;const{error}=await sb.rpc("video_show",{p_id:v.id,p_show:!!v.h});if(error)return note(error.message,true);await traz()});
 })();
+
+/* ---------- aviso a quem entra no telemóvel: aparece até se tocar em «Percebi», e fica lembrado neste aparelho ---------- */
+{const a=$("#avTel"),k=LS+"-aviso-tel";let visto=false;try{visto=!!localStorage.getItem(k)}catch(e){}a.hidden=visto;
+  a.querySelector("button").onclick=()=>{a.hidden=true;try{localStorage.setItem(k,"1")}catch(e){}}}
 
 if(window.ARVORE_ONLINE)startOnline();else{loadLocal();uReset();render();connect();markDirty();loadViews();if(!all().length&&canEdit)comeca();}
 setTimeout(()=>{const h=$("#hint");if(h)h.style.opacity=0},4500);

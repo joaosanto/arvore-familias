@@ -28,7 +28,10 @@ class Q{constructor(t){this.t=t;this.op='select';this.f=[]}
   let r=cp(m);if(this.o)r.sort((a,b)=>(a[this.o[0]]>b[this.o[0]]?1:-1)*(this.o[1]?1:-1));if(this.n)r=r.slice(0,this.n);return{data:this.one?(r[0]||null):r,error:null}}
  then(a,b){return new Promise(r=>setTimeout(()=>r(this.run()),30)).then(a,b)}}
 const s={user:{email:'teste@exemplo.pt'}};
-window.supabase={createClient:()=>({from:t=>new Q(t),rpc:async(n,p)=>{const Q0=window.__enq=window.__enq||{};if(n==='photo_frames_get')return{data:cp(Q0),error:null};if(n==='photo_frame_save'){Q0[p.p_person]={h:p.p_foto,x:p.p_x,y:p.p_y,z:p.p_z,r:p.p_r};return{data:true,error:null}}if(n!=='save_tree')return{data:null,error:{message:n}};const t=db.tree[0];if(t.rev!==p.p_old_rev)return{data:-1,error:null};
+window.supabase={createClient:()=>({from:t=>new Q(t),rpc:async(n,p)=>{const Q0=window.__enq=window.__enq||{};if(n==='photo_frames_get')return{data:cp(Q0),error:null};if(n==='photo_frame_save'){Q0[p.p_person]={h:p.p_foto,x:p.p_x,y:p.p_y,z:p.p_z,r:p.p_r};return{data:true,error:null}}const t=db.tree[0];if(n==='tree_sync'){const g=p.p_have||{},R=cp(t.data),B=R.people,F={};delete R.people;if(g.rev===t.rev)return{data:{rev:t.rev,hl:false,p:{},pg:[]},error:null};
+  Object.keys(B).forEach(k=>{const r=db.photos.find(x=>x.person_id===k),f=r?r.data:B[k].photo;delete B[k].photo;if(f)F[k]={h:String(t.rev),d:f}});
+  return{data:{rev:t.rev,hl:false,b:{x:{h:String(t.rev),d:B}},bg:[],r:{h:String(t.rev),d:R},n:Object.keys(B).length,p:F,pg:Object.keys(g.p||{}).filter(k=>!F[k])},error:null}}
+  if(n!=='save_tree')return{data:null,error:{message:n,code:'PGRST202'}};if(t.rev!==p.p_old_rev)return{data:-1,error:null};
   db.tree_history.push({id:db.tree_history.length+1,rev:t.rev,saved_at:new Date().toISOString(),saved_by:s.user.email,data:t.data});t.data=cp(p.p_data);t.rev=p.p_new_rev;return{data:t.rev,error:null}},
  channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
  auth:{getSession:async()=>({data:{session:s}}),onAuthStateChange(){},signOut:async()=>({})}})}})();
@@ -51,7 +54,7 @@ class H(BaseHTTPRequestHandler):
                 x = '<script id="online-config"></script>'; k = '<script id="seed" type="application/json">'
                 assert h.count(k + "{}") == 1; h = h.replace(k + "{}", k + '{"rev":1,' + EU + d.lstrip()[1:])
             else:
-                x = h[i:j] + '<script id="dados" type="application/json">%s</script><script>window.__role="%s";%s</script>' % (d, "viewer" if p == "/leitor" else "admin", MOCK)
+                x = h[i:j] + '<script id="dados" type="application/json">%s</script><script>window.ARVORE_ONLINE=window.ARVORE_ONLINE||{url:"http://localhost",key:"teste"};window.__role="%s";%s</script>' % (d, "viewer" if p == "/leitor" else "admin", MOCK)
             b = (h[:i] + x + h[j:]).encode(); t = "text/html; charset=utf-8"
         else:
             self.send_error(404); return
