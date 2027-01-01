@@ -38,7 +38,7 @@ p("artur", "Artur", "Serra", "M", "c. 1919", "Aldeia de Cima", "1983", "Aldeia d
 p("olinda", "Olinda da Conceição", "Moinho", "F", "8 dez 1923", "Aldeia de Cima", "30 abr 2004", "Aldeia de Cima", None, None, notas="Fonte: FamilySearch — https://exemplo.invalid/arvore/123")
 for i, n, a, s, b, l, d, dl, f, m, t in [
   ("joaquim", "Joaquim", "Exemplo", "M", "5 out 1888", "Lugar da Fonte", "1951", "Lugar da Fonte", "bento", "luisa", "Fonte: batismo no Lugar da Fonte, 12 out 1888, assento 40." + LV + "\nFonte: casamento no Lugar da Fonte, 7 fev 1914, assento 3." + LV + "\nLavrador. Casou aos 25 anos, na mesma igreja onde foi batizado."),
-  ("gertrudes", "Gertrudes de Jesus", "", "F", "1893", "", "", "", None, None, "O apelido muda: num registo é de Jesus, noutro é da Conceição."),
+  ("gertrudes", "Gertrudes Flor", "", "F", "1893", "", "", "", None, None, "O apelido muda: num registo é Flor, noutro é da Conceição."),
   ("antonio", "António", "Ribeira", "M", "1899", "Aldeia de Baixo", "11 ago 1970", "Aldeia de Baixo", None, "joana", "Por verificar: os pais ligam-se a esta pessoa só pelo nome."),
   ("manuel", "Manuel", "Serra", "M", "", "Aldeia de Cima", "", "", None, None, ""),
   ("rosa", "Rosa", "da Piedade", "F", "2 jul 1890", "Casal Novo", "19 set 1966", "Aldeia de Cima", None, None, "Fonte: batismo no Casal Novo, 6 jul 1890, assento 22." + LV + " Deve ter vivido uns anos em Lisboa."),

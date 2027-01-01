@@ -43,6 +43,14 @@ insert into public.tree_owner values (${q(f.dono.email.trim().toLowerCase())});
 commit;
 `;
 export const relogio = f => rd("supabase/avisos-relogio.sql").replace("__SUPABASE_URL__", f.supabase.url);
+// As funções de email com os valores desta família já escritos; a palavra-passe fica sempre nos segredos do Supabase.
+// «segredoGmail» é opcional: outro nome para esse segredo, se não for ARVORE_GMAIL_PASS.
+export function funcao(f, qual) {
+  const v = (s, n, x) => x ? troca(s, `Deno.env.get("${n}") || "`, `Deno.env.get("${n}") || ${JSON.stringify(x)} || "`) : s; let t = rd(`supabase/functions/${qual}/index.ts`);
+  t = v(t, "ARVORE_GMAIL", f.dono.email.trim().toLowerCase()); t = v(t, "ARVORE_SITE", f.site); t = v(t, "ARVORE_NOME", qual === "arvore-enviar" ? f.dono.nome || f.nome : f.nome);
+  if (f.segredoGmail) { if (!/^[A-Z][A-Z0-9_]*$/.test(f.segredoGmail)) throw Error("«segredoGmail» é o nome do segredo, nunca a palavra-passe."); t = troca(t, 'Deno.env.get("ARVORE_GMAIL_PASS") ||', `Deno.env.get("ARVORE_GMAIL_PASS") || Deno.env.get("${f.segredoGmail}") ||`) }
+  return t;
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ex = process.argv[2] === "--exemplo", ficha = ex ? join(aqui, "exemplos/familia.json") : process.argv[2] || "familia.json", sai = process.argv[3] || (ex ? "demonstracao" : ".");
   if (!existsSync(ficha)) { console.error(`Não encontrei ${ficha}. Copie familia.example.json para familia.json e preencha.`); process.exit(1) }
@@ -51,6 +59,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let h = pagina(f); if (ex) h = troca(h, '<script id="seed" type="application/json">{}</script>', `<script id="seed" type="application/json">${rd("exemplos/arvore.json").replace(/</g, "\\u003c")}</script>`);
   writeFileSync(join(pub, "index.html"), h); writeFileSync(join(pub, "vercel.json"), cabecalhos(f));
   for (const x of [...BIBS, "icone.svg", "icone-180.png"]) copyFileSync(join(aqui, x), join(pub, x));
-  if (f.supabase?.url) { writeFileSync(join(sai, "instalar.sql"), base(f)); writeFileSync(join(sai, "avisos-relogio.sql"), relogio(f)) }
+  if (f.supabase?.url) { writeFileSync(join(sai, "instalar.sql"), base(f)); writeFileSync(join(sai, "avisos-relogio.sql"), relogio(f));
+    for (const x of ["arvore-enviar", "arvore-avisos"]) { mkdirSync(join(sai, "funcoes", x), { recursive: true }); writeFileSync(join(sai, "funcoes", x, "index.ts"), funcao(f, x)) }
+    copyFileSync(join(aqui, "supabase/functions/arvore-avisos/mensagem.js"), join(sai, "funcoes/arvore-avisos/mensagem.js")) }
   console.log(`«${f.nome}» pronta: ${pub}/ (o site)${f.supabase?.url ? " e instalar.sql (a base de dados)" : ". Sem base: funciona só neste aparelho"}.`);
 }

@@ -6,11 +6,11 @@ Precisa de uma conta no Supabase (a base de dados) e de um alojamento para a pá
 2. **Configuração.** Copie `familia.example.json` para `familia.json` e preencha. A `key` é a chave **pública** (`sb_publishable_…`), nunca a secreta. `dono.email` é a conta que manda na árvore.
 3. **Montar.** `node montar.mjs` confere tudo e cria `publicar/` (o site) e `instalar.sql` (a base).
 4. **Instalar a base.** Cole `instalar.sql` no SQL Editor do projeto novo e corra uma vez. Se a base já tiver uma árvore, para sem mudar nada.
-5. **Publicar.** Ponha a pasta `publicar/` num alojamento (na Vercel: `npx vercel deploy --prod publicar`). Em Authentication › URL Configuration, escreva o endereço do site em Site URL e em Redirect URLs.
+5. **Publicar.** Ponha a pasta `publicar/` num alojamento (na Vercel: `npx vercel link` uma vez e depois `node publicar.mjs`, que confere, monta, publica e confirma o que ficou no ar). Em Authentication › URL Configuration, escreva o endereço do site em Site URL e em Redirect URLs.
 6. **Entrar.** Abra o site e crie conta com o `dono.email`. A árvore pergunta se quer começar por si ou trazer uma árvore (GEDCOM ou .json).
 
 ## Emails (opcional)
-Publique as funções `supabase/functions/arvore-enviar` (com verificação de JWT) e `arvore-avisos` (sem), e guarde nos segredos das funções: `ARVORE_GMAIL` (endereço), `ARVORE_GMAIL_PASS` (palavra-passe de aplicação), `ARVORE_SITE` e `ARVORE_NOME`. Para os avisos, ligue `pg_cron` e `pg_net` e corra `avisos-relogio.sql`. Nunca escreva a palavra-passe num ficheiro.
+O `montar.mjs` cria `funcoes/`, já com o seu endereço e o nome da árvore. Publique `arvore-enviar` (com verificação de JWT) e `arvore-avisos` (sem), e guarde nos segredos das funções só a palavra-passe de aplicação do Gmail, em `ARVORE_GMAIL_PASS`. Para os avisos, ligue `pg_cron` e `pg_net` e corra `avisos-relogio.sql`. Nunca escreva a palavra-passe num ficheiro.
 
 ## O que se pode mudar em `familia.json`
 | Campo | Para quê |

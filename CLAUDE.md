@@ -3,6 +3,8 @@
 Código comum a todas as famílias: `index.html`, sem compilação. Responder em português europeu, linguagem simples.
 
 - O que é de uma família vive em `familia.json` (fora do git) e entra com `montar.mjs`. **Nunca** escrever no código nomes, emails, endereços, terras ou chaves de uma família.
+- **Um só projeto, um só trabalho.** O site de cada família é este código mais o `familia.json` dela. Nunca corrigir uma cópia à parte: muda-se aqui, envia-se para o GitHub e publica-se com `node publicar.mjs` (`--ensaio` para experimentar), que recusa o que não esteja no GitHub. O que é só de uma família (música, por exemplo) vai em `extras/`, fora do git.
+- **Nunca enviar dados pessoais para o GitHub**: nem em ficheiros, nem em imagens, nem em mensagens ou autores de commits (usar o email `@users.noreply.github.com`).
 - Instalação da base: `montar.mjs` junta os SQL pela `ORDEM`. Um SQL novo entra no fim da lista e em `testes/instalacao.test.mjs`. Nunca correr `instalar.sql` numa base com dados.
 - Dados reais só em `testes/dados/` (fora do git). Exemplos sempre inventados.
 - Antes de cada commit: `node testes/publico.test.mjs` (nada privado) e `node testes/navegador.mjs` (a página). Um `<!--` ou um fecho de script escrito no código parte a página inteira.
