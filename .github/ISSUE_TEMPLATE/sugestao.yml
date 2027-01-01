@@ -1,0 +1,20 @@
+name: Sugestão
+description: Uma ideia para melhorar a Árvore
+title: "Sugestão: "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: O que gostava que a Árvore fizesse?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Em que é que isso o ajudava?
+  - type: checkboxes
+    attributes:
+      label: Antes de enviar
+      description: Esta página é pública.
+      options:
+        - label: Não escrevi nomes, datas, moradas nem fotografias de uma família verdadeira.
+          required: true

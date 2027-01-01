@@ -59,7 +59,7 @@ Abra `demonstracao/publicar/index.html`. As alterações ficam só nesse navegad
 - Uma árvore tem dados de pessoas vivas. Peça-lhes licença e não publique `familia.json`, cópias nem fotografias num repositório.
 
 ## Ajudar
-Veja [como contribuir](CONTRIBUTING.md). Nunca junte dados reais de uma família a um pedido ou a uma imagem.
+Diga o que melhorava: [deixe uma sugestão](https://github.com/joaosanto/arvore-familias/issues/new?template=sugestao.yml) ou [conte um erro](https://github.com/joaosanto/arvore-familias/issues/new?template=erro.yml). Para mudar código ou escrever por email, veja [como contribuir](CONTRIBUTING.md). Nunca junte dados reais de uma família a um pedido ou a uma imagem.
 
 ## Licença
 [MIT](LICENSE): pode usar, mudar e partilhar, mantendo o aviso de autoria. O que é de outros autores está em [licenças de terceiros](docs/licencas-de-terceiros.md).

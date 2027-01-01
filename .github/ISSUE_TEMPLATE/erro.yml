@@ -1,0 +1,24 @@
+name: Erro
+description: Alguma coisa não funcionou
+title: "Erro: "
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: O que fez e o que aconteceu?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: O que esperava que acontecesse?
+  - type: input
+    attributes:
+      label: Em que aparelho e navegador?
+      placeholder: Computador com Chrome, iPhone com Safari…
+  - type: checkboxes
+    attributes:
+      label: Antes de enviar
+      description: Esta página é pública.
+      options:
+        - label: Não escrevi nomes, datas, moradas nem fotografias de uma família verdadeira.
+          required: true

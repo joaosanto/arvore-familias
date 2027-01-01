@@ -7,6 +7,6 @@ const bom = /@(?:[\w-]+\.)*(?:exemplo|example|x|e|a|b|t)\.(?:pt|com|org)$|@exemp
 for (const f of F) {
   if (/(^|\/)(familia\.json|instalar\.sql|avisos-relogio\.sql|\.env.*)$/.test(f) && !/^(exemplos|supabase)\//.test(f) || /^testes\/dados\//.test(f)) mal("não devia estar aqui: " + f);
   if (/\.(png|jpe?g|webp|heic|ico)$/i.test(f)) { if (!/^(icone-180\.png|docs\/imagens\/)/.test(f)) mal("imagem inesperada: " + f); continue }
-  const t = readFileSync(R + f, "utf8"); for (const [n, r] of P) { if (n === "telefone" && minif.test(f)) continue; for (const m of new Set(t.match(r) || [])) if (!(n === "email" && bom.test(m))) mal(`${n} em ${f}: ${m.slice(0, 6)}…`) }
+  const t = readFileSync(R + f, "utf8"); for (const [n, r] of P) { if (n === "telefone" && minif.test(f)) continue; for (const m of new Set(t.match(r) || [])) if (!(n === "email" && (bom.test(m) || f === "CONTRIBUTING.md" && t.includes(`- **Prefere escrever?** Mande um email para [${m}](mailto:${m}).`)))) mal(`${n} em ${f}: ${m.slice(0, 6)}…`) }
 }
 console.log(bad ? bad + " por ver" : F.length + " ficheiros sem dados privados"); process.exit(bad ? 1 : 0);
