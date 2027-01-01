@@ -1,0 +1,6 @@
+{
+  "nome": "Família Salgueirinho",
+  "descricao": "Uma árvore inventada, para experimentar.",
+  "terras": [["salgueiral", "Salgueiral", 40.05, -8.25], ["fontanelas do rio", "Fontanelas do Rio", 39.95, -8.30]],
+  "textosDasTerras": { "Salgueiral": "Terra inventada para esta demonstração." }
+}

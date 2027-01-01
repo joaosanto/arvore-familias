@@ -1,38 +1,65 @@
 # Árvore para qualquer família
 
-Uma árvore genealógica privada, em português: árvore, roda, constelação, casas, mapa das terras, fotografias, memórias e pedidos de alteração por link. Cada família tem o seu site e a sua base de dados. Este projeto não traz dados de ninguém.
+**Um arquivo de família privado: quem é quem, as fotografias, as terras e as histórias.** Cada família tem o seu site e a sua base de dados. Este projeto não traz dados de ninguém.
 
-## Experimentar já, sem contas
-```bash
-cp familia.example.json familia.json
-```
-Apague as linhas `site`, `supabase` e `dono`, mude o `nome` e corra `node montar.mjs`. Abra `publicar/index.html`. Tudo fica só nesse aparelho.
+![A árvore da família de demonstração](docs/imagens/arvore.jpg)
 
-## Pôr a árvore online para a família
-1. **Base de dados.** Crie um projeto novo e vazio em supabase.com. Em Authentication › Sign In, deixe ligada a confirmação do email: é ela que impede alguém de entrar com o email do dono.
-2. **Configuração.** Copie `familia.example.json` para `familia.json` e preencha. A `key` é a chave **pública** (`sb_publishable_…`), nunca a secreta. `dono.email` é a conta que manda na árvore.
-3. **Montar.** `node montar.mjs` confere tudo e cria `publicar/` (o site) e `instalar.sql` (a base).
-4. **Instalar a base.** Cole `instalar.sql` no SQL Editor do projeto novo e corra uma vez. Se a base já tiver uma árvore, para sem mudar nada.
-5. **Publicar.** Ponha a pasta `publicar/` num alojamento (na Vercel: `npx vercel deploy --prod publicar`). Em Authentication › URL Configuration, escreva o endereço do site em Site URL e em Redirect URLs.
-6. **Entrar.** Abra o site e crie conta com o `dono.email`. A árvore pergunta se quer começar por si ou trazer uma árvore (GEDCOM ou .json).
+> *In English:* a private family tree website, self-hosted, one site and one database per family. The interface is in European Portuguese for now; an English version is being considered.
 
-### Emails (opcional)
-Publique as funções `supabase/functions/arvore-enviar` (com verificação de JWT) e `arvore-avisos` (sem), e guarde nos segredos das funções: `ARVORE_GMAIL` (endereço), `ARVORE_GMAIL_PASS` (palavra-passe de aplicação), `ARVORE_SITE` e `ARVORE_NOME`. Para os avisos, ligue `pg_cron` e `pg_net` e corra `avisos-relogio.sql`. Nunca escreva a palavra-passe num ficheiro.
+## O que faz
+As famílias guardam a sua história em sítios soltos: uma caixa de fotografias, um caderno, a memória de uma avó. Este projeto junta tudo num sítio que é da família, e não de uma empresa.
 
-## O que se pode mudar em `familia.json`
-| Campo | Para quê |
+- **Guarda** pessoas, datas, terras, fotografias, fontes e histórias contadas.
+- **Mostra** a mesma família de várias maneiras: em árvore, em roda, com os antepassados atrás de si ou nas casas onde viveram.
+- **Ajuda a completar:** aponta o que falta, datas que não batem certo e fichas repetidas.
+- **Deixa participar:** cada familiar pode sugerir correções, e quem trata da árvore decide.
+
+Pode usá-la de três maneiras:
+
+| | Para quem | Precisa de |
+|---|---|---|
+| **Um ficheiro no computador** | Fazer a sua árvore, ou oferecê-la a alguém | Só um navegador |
+| **Um site privado** | A família toda, cada um com a sua conta | Supabase e um alojamento |
+| **O código** | Quem quer mudar ou melhorar | Node.js |
+
+## O que tem
+
+| | |
 |---|---|
-| `nome`, `descricao`, `site` | O que aparece no separador e nas ligações partilhadas |
-| `terras` | Lugares do mapa: `["nome em minúsculas sem acentos", "Nome a mostrar", latitude, longitude]`. O mais específico primeiro. As capitais de distrito e algumas cidades já vêm incluídas, com coordenadas aproximadas |
-| `terrasMoradas` | Igual, mas só para as moradas |
-| `textosDasTerras` | Uma frase sobre cada terra |
-| `fontes` | Arquivos consultados: `["Nome", "texto a procurar nas notas", "descrição"]`. Sem isto, os arquivos distritais saem das notas |
-| `sitios` | Onde pesquisar: `["Nome", "https://…", "descrição"]` |
+| **Constelação**: os antepassados de pé, atrás de si | **Roda**: as gerações em círculo, para guardar como quadro |
+| ![Constelação](docs/imagens/constelacao.jpg) | ![Roda](docs/imagens/roda.jpg) |
+| **Casas**: cada casal numa casa, na terra onde viveu | **Início**: a sua família num relance |
+| ![Casas](docs/imagens/casas.jpg) | ![Início](docs/imagens/inicio.jpg) |
+| **Ficha**: linha da vida, fontes e fotografias | **No telemóvel**: uma família de cada vez |
+| ![Ficha](docs/imagens/ficha.jpg) | <img src="docs/imagens/telemovel.jpg" alt="No telemóvel" width="260"> |
 
-`familia.json` vai em parte para a página, que se lê sem entrar: não ponha lá nomes de pessoas nem factos da família.
+Com a árvore online, a família entra com conta, envia pedidos de alteração por link e quem manda aceita ou recusa. Importa e exporta GEDCOM, o formato dos outros programas de genealogia.
 
-## Mudar de versão
-Volte a correr `node montar.mjs` e publique a pasta. A base não se reinstala: se houver SQL novo, corre-se só o ficheiro novo.
+*As pessoas das imagens são inventadas e os retratos são desenhos.*
 
-## Testes
-`npm i --prefix <pasta> @electric-sql/pglite` e `node testes/instalacao.test.mjs <pasta>`; os outros `testes/*.test.mjs` correm da mesma maneira. Para ver no browser: `ARVORE_NOVA=familia.example.json ARVORE_DADOS=<saída de testes/ficticia.py> node testes/servidor-pedidos.mjs <pasta>` e abrir `http://localhost:4181/?como=dono`.
+## Experimentar em dois minutos
+Só precisa do [Node.js](https://nodejs.org). Não precisa de contas.
+
+```bash
+git clone https://github.com/joaosanto/arvore-familias.git
+cd arvore-familias
+node montar.mjs --exemplo
+```
+
+Abra `demonstracao/publicar/index.html`. As alterações ficam só nesse navegador.
+
+## Fazer a da sua família
+1. **Só para si, num aparelho:** copie `familia.example.json` para `familia.json`, apague as linhas `site`, `supabase` e `dono`, mude o `nome` e corra `node montar.mjs`. Abra `publicar/index.html`.
+2. **Para a família toda, online:** siga o [guia de instalação](docs/instalar.md).
+3. **Trazer uma árvore que já tem, ou oferecer uma:** veja [como importar e oferecer](docs/trazer-e-oferecer.md), com exemplos prontos.
+
+## Privacidade
+- Os dados ficam na base da própria família, ou só no aparelho. Este projeto não os recebe.
+- A página usa serviços de fora para o mapa (Esri), as letras (Google Fonts) e algumas bibliotecas (jsDelivr e cdnjs).
+- Uma árvore tem dados de pessoas vivas. Peça-lhes licença e não publique `familia.json`, cópias nem fotografias num repositório.
+
+## Ajudar
+Veja [como contribuir](CONTRIBUTING.md). Nunca junte dados reais de uma família a um pedido ou a uma imagem.
+
+## Licença
+[MIT](LICENSE): pode usar, mudar e partilhar, mantendo o aviso de autoria. O que é de outros autores está em [licenças de terceiros](docs/licencas-de-terceiros.md).

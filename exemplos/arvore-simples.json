@@ -1,0 +1,8 @@
+{
+  "people": {
+    "avo":  { "id": "avo",  "given": "Amadeu", "surname": "Salgueirinho", "sex": "M", "birth": { "date": "19 JUN 1921", "place": "Coimbra" }, "death": { "date": "1998", "place": "Coimbra" }, "father": null, "mother": null, "spouses": ["avoa"], "notes": "Professor primário." },
+    "avoa":  { "id": "avoa",  "given": "Idalina", "surname": "Carrascalão", "sex": "F", "birth": { "date": "1926", "place": "Porto" }, "death": null, "father": null, "mother": null, "spouses": ["avo"], "notes": "" },
+    "filha": { "id": "filha", "given": "Graça", "surname": "Carrascalão Salgueirinho", "sex": "F", "birth": { "date": "1952", "place": "Coimbra" }, "death": null, "father": "avo", "mother": "avoa", "spouses": [], "notes": "" }
+  },
+  "marriages": { "avo|avoa": { "date": "18 JUL 1950", "place": "Porto" } }
+}

@@ -1,6 +1,6 @@
 // Envia um convite ou uma resposta pelo Gmail do dono da árvore. Quem pode, para quem e quantos por dia decide a base (supabase/enviar-email.sql), com a sessão de quem chama.
 // Segredo: ARVORE_GMAIL_PASS, o mesmo dos avisos, guardado só no Supabase. ARVORE_GMAIL, ARVORE_SITE e ARVORE_NOME dizem de quem e de onde.
-import nodemailer from "npm:nodemailer@6.9.16";
+import nodemailer from "npm:nodemailer@11.4.1";
 const EU = Deno.env.get("ARVORE_GMAIL") || "", SITE = Deno.env.get("ARVORE_SITE") || "", NOME = Deno.env.get("ARVORE_NOME") || "Árvore da Família", URL_ = Deno.env.get("SUPABASE_URL"), KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const H = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST", "Vary": "Origin" };
 const diz = (status: number, o: unknown) => new Response(JSON.stringify(o), { status, headers: { ...H, "Content-Type": "application/json" } });
@@ -14,7 +14,7 @@ Deno.serve(async req => {
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(para) || !assunto || !texto || texto.length > 5000) return diz(400, { erro: "Falta o email, o assunto ou o texto." });
   const pass = (Deno.env.get("ARVORE_GMAIL_PASS") || "").replace(/\s/g, ""); if (!pass || !EU) return diz(503, { erro: "Falta a ligação ao Gmail." });
   try { id = await rpc("mail_begin", { p_to: para, p_tipo: c.tipo }) } catch (e) { return diz(403, { erro: (e as Error).message }) }
-  try { await nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: EU, pass } }).sendMail({ from: { name: NOME, address: EU }, to: para, subject: assunto, text: texto }) }
+  try { await nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: EU, pass } }).sendMail({ from: { name: NOME, address: EU }, to: { name: "", address: para }, subject: assunto, text: texto }) }
   catch (e) { console.error("email não enviado:", (e as { code?: string }).code || (e as Error).name); return diz(502, { erro: "O Gmail não aceitou o envio. Tente outra vez." }) }
   try { await rpc("mail_done", { p_id: id }) } catch (_) { /* já seguiu */ }
   return diz(200, { enviado: true });

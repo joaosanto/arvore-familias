@@ -5,6 +5,9 @@ Código comum a todas as famílias: `index.html`, sem compilação. Responder em
 - O que é de uma família vive em `familia.json` (fora do git) e entra com `montar.mjs`. **Nunca** escrever no código nomes, emails, endereços, terras ou chaves de uma família.
 - Instalação da base: `montar.mjs` junta os SQL pela `ORDEM`. Um SQL novo entra no fim da lista e em `testes/instalacao.test.mjs`. Nunca correr `instalar.sql` numa base com dados.
 - Dados reais só em `testes/dados/` (fora do git). Exemplos sempre inventados.
+- Antes de cada commit: `node testes/publico.test.mjs` (nada privado) e `node testes/navegador.mjs` (a página). Um `<!--` ou um fecho de script escrito no código parte a página inteira.
+- Sem base, a página é um só ficheiro: as bibliotecas vão em blocos `bib-…` (`bibDentro`, `juntaBibs`, `montar.mjs`). Uma biblioteca nova entra em `BIBS`, nos dois sítios.
+- Apresentação: `README.md`; guias em `docs/`; família inventada em `exemplos/` (`node exemplos/fazer-exemplo.mjs`).
 - Pesquisa de antepassados: [PESQUISA.md](PESQUISA.md).
 - As notas abaixo explicam porque o código é como é. As datas são de quando cada parte foi feita.
 

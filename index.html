@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-PT" data-theme="dark">
 <head>
+<!-- Árvore para qualquer família · https://github.com/joaosanto/arvore-familias -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Árvore da Família</title>
@@ -17,7 +18,8 @@ try{if(localStorage.getItem("arvore-tema")==="light"){document.documentElement.d
 <meta property="og:image" content="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700&display=swap"></noscript>
 <style>
 :root{
   --paper:#F4EFE6; --paper2:#ECE5D8; --sheet:#FFFDF8; --ink:#1F1B16; --muted:#6E655A; --line:#CBBFAC; --rule:rgba(31,27,22,.10);
@@ -1068,6 +1070,8 @@ body.ilhas .il-c .centro,.ilhas .il-bt,.ilhas #ondeEu,.ilhas #cheioBt,.ilhas hea
       <p id="where"></p>
       <div class="btns"><button class="btn warn" id="wipe">Apagar a árvore</button></div>
       <div class="status" id="status"></div>
+      <h2>Este projeto</h2>
+      <p id="projeto">Feita com a <a style="color:var(--accent,inherit);text-underline-offset:3px" href="https://github.com/joaosanto/arvore-familias" target="_blank" rel="noopener noreferrer">Árvore para qualquer família</a>. O código está no GitHub e qualquer família pode usá-lo. Lá não há dados de ninguém.</p>
     </div></div>
   </section>
 </main>
@@ -1087,7 +1091,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // o que muda de família para família vem de familia.json (ver montar.mjs); sem isso, vale o que está aqui escrito
 const FAM=(()=>{try{return JSON.parse($("#familia").textContent)||{}}catch(e){return{}}})();
-const LS="arvore-familia-v1";
+const NOME=FAM.nome||"Árvore da família";
+// Aberta de um ficheiro, cada ficheiro tem a sua memória: duas árvores no mesmo computador não se tapam uma à outra.
+const LS="arvore-familia-v1"+(location.protocol==="file:"?":"+location.pathname:"");
+// Bibliotecas do site (casas, céu, caras). Numa árvore num só ficheiro vêm lá dentro, em blocos «bib-…» que só correm quando são precisas.
+const BIBS=["casas.js","ceu.js","rostos.js"],bibDentro=f=>{const e=document.getElementById("bib-"+f);if(!e)return false;const s=document.createElement("script");s.textContent=e.textContent;document.head.append(s);s.remove();return true};
+async function juntaBibs(){if(location.protocol==="file:")return;await Promise.all(BIBS.map(async f=>{if(document.getElementById("bib-"+f))return;try{const r=await fetch(f),x=r.ok?await r.text():"";if(!x||/<\x2fscript|<\x21--/i.test(x))return;const e=document.createElement("script");e.type="text/plain";e.id="bib-"+f;e.textContent=x;document.body.append(e)}catch(_){}}))}
 const colNova=f=>({up:[],down:[],open:[],openD:[],more:0,f});
 const blank=()=>({people:{},root:null,me:null,focus:null,marriages:{},col:colNova(null),gens:0,_seedRev:null});
 let S=blank();
@@ -2273,7 +2282,7 @@ function currentHtml(rev){
   ["#treeEl","#listEl","#homeEl","#anivBar","#sheetBody","#tip","#toast","#meList","#ctLabels"].forEach(s=>{const el=q(s);if(el)el.innerHTML=""});
   clone.querySelectorAll(".cp-lista,.cp>.so-leitor").forEach(el=>el.remove());{const el=q("#openAll");if(el){el.innerHTML="";el.hidden=true}}
   ["#sheet","#scrim"].forEach(s=>{const el=q(s);if(el)el.classList.remove("on")});
-  clone.querySelectorAll('.ecra,#emDlg,#quadroDlg,#k3css,script[src="casas.js"]').forEach(el=>el.remove());["header","#tabs","main"].forEach(s=>{const el=q(s);if(el)el.removeAttribute("inert")});if(wheelMode){q("#menuRoda").setAttribute("aria-current","false");q('nav [data-tab="tree"]').setAttribute("aria-current","true");q("#quadroBt").hidden=true}q("body").classList.remove("com-ecra","livro-on","casas-on");clone.classList.remove("livro-on");q("#sheet").setAttribute("inert","");
+  clone.querySelectorAll('.ecra,#emDlg,#quadroDlg,#k3css,script[src="casas.js"],script[src="ceu.js"],script[src="rostos.js"]').forEach(el=>el.remove());["header","#tabs","main"].forEach(s=>{const el=q(s);if(el)el.removeAttribute("inert")});if(wheelMode){q("#menuRoda").setAttribute("aria-current","false");q('nav [data-tab="tree"]').setAttribute("aria-current","true");q("#quadroBt").hidden=true}q("body").classList.remove("com-ecra","livro-on","casas-on");clone.classList.remove("livro-on");q("#sheet").setAttribute("inert","");
   const q2=q("#q");if(q2)q2.removeAttribute("value");
   // garantir que a cópia abre sempre na vista Linear (a Roda é só um estado visual em memória)
   ["#qh","#qe"].forEach(s=>{const el=q(s);if(el){el.hidden=true;el.innerHTML=""}});
@@ -2284,7 +2293,7 @@ function currentHtml(rev){
   const wwb=q("#viewWheel");if(wwb)wwb.setAttribute("aria-pressed","false");
   return "<!doctype html>\n"+clone.outerHTML;
 }
-async function saveHtml(){if(!await todasFotos())return;const html=currentHtml();const name="arvore-familia-"+stamp()+".html";
+async function saveHtml(){if(!await todasFotos())return;await juntaBibs();const html=currentHtml();const name="arvore-familia-"+stamp()+".html";
   download(name,html,"text/html");dirty=false;markDirty();
   $("#saveHint").textContent="Guardado. Substitua o ficheiro antigo por este, ou publique-o para a família. As fotografias vão dentro.";
 }
@@ -2630,7 +2639,6 @@ function setWheelMode(on){if(on===wheelMode)return;wheelMode=on;
   if(lb)lb.setAttribute("aria-pressed",on?"false":"true");if(wb)wb.setAttribute("aria-pressed",on?"true":"false");
   if(svg)svg.style.display="none";if(st)st.style.display="";if(vs)vs.parentElement.style.display=on?"none":"";
   needFit=true;marcaMenu();render()}
-function renderWheel(){if(wheelMode)render()}
 (function(){
   const lb=$("#viewLinear"),wb=$("#viewWheel");
   if(lb)lb.onclick=()=>setWheelMode(false);
@@ -2723,7 +2731,7 @@ function splitPhotos(){const people={},photos=new Map();
   return{tree:{people,marriages:S.marriages||{}},photos}}
 async function startOnline(){const C=window.ARVORE_ONLINE;
   const hash=new URLSearchParams(location.hash.slice(1)),recuperar=hash.get("type")==="recovery",ligacaoMa=!!hash.get("error_code");
-  if(!window.supabase){gate(`<h1>Árvore da família</h1><p>Não foi possível ligar ao servidor. Verifique a ligação à internet e recarregue a página.</p>`);return}
+  if(!window.supabase){gate(`<h1>${esc(NOME)}</h1><p>Não foi possível ligar ao servidor. Verifique a ligação à internet e recarregue a página.</p>`);return}
   sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
   const tok=new URLSearchParams(location.search).get("convite");if(tok)return enterGuest(tok);
   const{data:{session}}=await sb.auth.getSession();
@@ -2733,7 +2741,7 @@ async function startOnline(){const C=window.ARVORE_ONLINE;
   if(ligacaoMa||recuperar)showForgot("Essa ligação já não é válida. Peça uma nova.");else showLogin("",new URLSearchParams(location.search).has("nova")?"signup":"login");
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_IN"&&s&&!online)enterOnline(s)})}
 function showLogin(msg,mode){mode=mode||"login";
-  gate(`<h1>Árvore da família</h1><p class="gate-sub">Arquivo privado da família. ${mode==="signup"?"Crie a sua conta com o email onde recebeu o convite.":"Entre com o seu email e palavra-passe."}</p>
+  gate(`<h1>${esc(NOME)}</h1><p class="gate-sub">Arquivo privado da família. ${mode==="signup"?"Crie a sua conta com o email onde recebeu o convite.":"Entre com o seu email e palavra-passe."}</p>
    <form id="gf">${mode==="signup"?'<input name="n" required maxlength="80" placeholder="o seu nome (ex.: Ana Silva)" aria-label="O seu nome" autocomplete="name">':""}<input type="email" name="e" required placeholder="email" autocomplete="email"><input type="password" name="p" required minlength="6" placeholder="palavra-passe${mode==="signup"?" (mínimo 6 caracteres)":""}" autocomplete="${mode==="signup"?"new-password":"current-password"}">
    <button class="btn" type="submit">${mode==="signup"?"Criar conta":"Entrar"}</button></form>
    <p class="gate-msg" role="status">${msg||""}</p>${mode==="signup"?`<p class="gate-alt">${AVISO_REG}</p>`:""}
@@ -2873,7 +2881,7 @@ async function trazArvore(tok){const poucas=!!tok||!["editor","admin"].includes(
     return{data:{tree:Object.assign(JSON.parse(c.r.d),{people}),fotos,rev:d.rev,can_suggest:d.can_suggest,hide_living:d.hl}}}
   return{error:{message:"A árvore chegou incompleta."}}}
 async function enterGuest(tok){online={email:"convidado",role:"viewer",guest:true};
-  gate(`<h1>Árvore da família</h1><p class="gate-sub">A abrir…</p>`);
+  gate(`<h1>${esc(NOME)}</h1><p class="gate-sub">A abrir…</p>`);
   const{data,error}=await trazArvore(tok);
   if(error)return gate(`<h1>Não foi possível abrir</h1><p class="gate-sub">${esc(error.message||"Verifique a ligação à internet.")}</p><p class="gate-alt"><button type="button" onclick="location.reload()">Tentar outra vez</button></p>`);
   if(!data){gate(`<h1>Link sem validade</h1><p class="gate-sub">Este link de convidado já não é válido. Peça um novo a quem lho enviou.</p>`);return}
@@ -2881,7 +2889,7 @@ async function enterGuest(tok){online={email:"convidado",role:"viewer",guest:tru
   canEdit=false;document.body.classList.add("ro","online","guest");ungate();render();trazEnq();onlineUI();loadViews();entrou();estouCa();askMe();myAnswers(true);rascOferece()}
 async function logoutOnline(){if((dirty||CHOQUE.length)&&!confirm("Ainda há alterações por enviar ou por decidir. Se sair agora, perdem-se. Sair mesmo assim?"))return;dirty=false;await sb.auth.signOut();await limpaTudo();try{Object.keys(localStorage).filter(k=>k.startsWith(LS)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
 async function enterOnline(session){online={email:(session.user.email||"").toLowerCase()};
-  gate(`<h1>Árvore da família</h1><p class="gate-sub">A abrir o arquivo…</p>`);
+  gate(`<h1>${esc(NOME)}</h1><p class="gate-sub">A abrir o arquivo…</p>`);
   const{data:mem,error:me}=await sb.from("members").select("role,name,person_id,last_seen").eq("email",online.email).maybeSingle();
   const nomeConta=String((session.user.user_metadata||{}).name||"").trim().slice(0,80);
   if(me){gate(`<h1>Não foi possível abrir</h1><p class="gate-sub">${esc(me.message)}</p><p class="gate-alt"><button type="button" onclick="location.reload()">Tentar outra vez</button></p>`);return}
@@ -2980,7 +2988,7 @@ const rqMail=q=>{const e=q.contact_email||q.by_email;return e?` · ${online&&onl
 // envia pelo Gmail do dono da árvore (função arvore-enviar); devolve o texto do erro, ou vazio se seguiu
 async function mandaEmail(para,tipo,assunto,texto){try{const{data,error}=await sb.functions.invoke("arvore-enviar",{body:{para,tipo,assunto,texto}});if(!error&&data&&data.enviado)return"";let t="";try{t=(await error.context.json()).erro}catch(_){}return t||"Não foi possível enviar agora."}catch(e){return"Não foi possível enviar agora."}}
 function respondeEmail(b){const para=b.dataset.mail,quem=b.dataset.mn,pes=b.dataset.mp;openSheet(`<h2>Responder${quem?" a "+esc(quem):""}</h2><p class="meta" style="text-align:left">Segue do seu Gmail para ${esc(para)}.</p><form id="rmF"><textarea class="cv-txt" name="t" required maxlength="5000" aria-label="Mensagem"></textarea><div class="acts"><button class="btn" type="submit">Enviar email</button><button class="btn soft" type="button" onclick="openReqs()">Voltar aos pedidos</button></div></form>`);
-  $("#sheetBody").dataset.id="";const f=$("#rmF");f.t.value=`Olá${quem?" "+quem.split(" ")[0]:""},\n\n`;f.onsubmit=async ev=>{ev.preventDefault();const s=f.querySelector("[type=submit]");s.disabled=true;s.textContent="A enviar…";const er=await mandaEmail(para,"resposta","Árvore da família"+(pes?": "+pes:""),f.t.value);if(er){s.disabled=false;s.textContent="Enviar email";return note(er,true)}note("Email enviado para "+para+".");closeSheet()}}
+  $("#sheetBody").dataset.id="";const f=$("#rmF");f.t.value=`Olá${quem?" "+quem.split(" ")[0]:""},\n\n`;f.onsubmit=async ev=>{ev.preventDefault();const s=f.querySelector("[type=submit]");s.disabled=true;s.textContent="A enviar…";const er=await mandaEmail(para,"resposta",NOME+(pes?": "+pes:""),f.t.value);if(er){s.disabled=false;s.textContent="Enviar email";return note(er,true)}note("Email enviado para "+para+".");closeSheet()}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mail]");if(b)respondeEmail(b)});
 function openAsk(id,rel){const p=P(id);if(!p||!canAsk())return;askPh=null;const e=p.birth||{},d=p.death||{},hid=online.hideLiving&&!isPast(p),g1=(p.given||nm(p)).split(" ")[0];
   let who="",mail="";try{who=localStorage.getItem(LS+"-pedidos-nome")||"";mail=localStorage.getItem(LS+"-pedidos-email")||""}catch(_){}
@@ -3335,7 +3343,7 @@ function vHide(id,branch){const v=curView();if(!v||v.ramo)return;const k=branch?
 })();
 /* ---------- rodapé e sugestões ---------- */
 // sem nome nem email de quem fez a página: o código lê-se sem entrar. As sugestões vão por «Pedir alteração», dentro da árvore
-const creditHtml=()=>`<footer class="credit"><span class="credit-mark">Árvore da família</span><span>Encontrou um erro ou tem dados novos? ${canEdit?"Abra a ficha da pessoa e use «Editar».":canAsk()?"Abra a ficha da pessoa e use «Pedir alteração».":"Fale com quem lhe deu acesso."}</span></footer>`;
+const creditHtml=()=>`<footer class="credit"><span class="credit-mark">${esc(NOME)}</span><span>Encontrou um erro ou tem dados novos? ${canEdit?"Abra a ficha da pessoa e use «Editar».":canAsk()?"Abra a ficha da pessoa e use «Pedir alteração».":"Fale com quem lhe deu acesso."}</span></footer>`;
 (function(){
   const _rh=renderHome;renderHome=function(){_rh();const el=$("#homeEl");if(el&&all().length)el.insertAdjacentHTML("beforeend",creditHtml())};
   const _sh=show;show=function(id){_sh(id);if(P(id)&&id!==S.me)SMV={id,foco:focusId()};const p=P(id),a=$("#sheetBody .acts");if(!p||!a)return;
@@ -3610,7 +3618,7 @@ $("#homeEl").addEventListener("click",e=>{const b=e.target.closest("[data-lacos]
 
 /* ---------- livro dos antepassados ---------- */
 // Só usa o que está na árvore. O que falta diz-se que falta; o que não tem registo indicado diz-se que não tem.
-const LV_G=["","Pais","Avós","Bisavós","Trisavós","Tetravós"],lvTit=g=>LV_G[g]||g+".ª geração",lvOs=g=>LV_G[g]?"os "+LV_G[g].toLowerCase():"a "+g+".ª geração";
+const LV_G=["","Pais","Avós","Bisavós","Trisavós","Tetravós"],lvTit=g=>LV_G[g]||g+".ª geração";
 const LV_REG=/assento|batismo|batizado|casamento|óbito|nascimento|falecimento|registo|livro|arquivo|certid|conservat|testamento|tombo|jornal|anúncio|participação|processo|passaporte|lápide/i;
 const LV_NET=/FamilySearch|Geneall|MyHeritage|Ancestry|Geni\b/i;
 const LV_FAM=/(^|[\s(«,;])(segundo|conforme) (o|a|os|as) (?!registo|assento|batismo|óbito|casamento|livro|padre|document|testamento|nota|índice|geneall|familysearch|nome|certid|margem)|(família|avós?|avôs?|tias?|tios?|mãe|pai|prim[oa]s?|filh[oa]s?|net[oa]s?|sobrinh[oa]s?) (conta|contam|contou|contava|contavam|lembra|recorda|recordam|dizia|diziam)(-se)?([\s,:.]|$)|(^|[\s(])(conta|contava|dizia)-se|na família (diz|conta)|de memória/i;
@@ -3695,7 +3703,7 @@ async function imprimeLivro(b){if(!LV)return;b.disabled=true;const t=document.ti
 /* ---------- ligações com os antepassados: datas, constelações, signos, números e Human Design ---------- */
 // Só junta o que já está na árvore e faz as contas no aparelho. Nada se grava nem sai daqui; usa a hora que estiver na ficha; a que se escreve aqui fica só nesta página aberta.
 let LG=null,ceuJs=null;const LGH=new Map();
-const trazCeu=()=>ceuJs||(ceuJs=new Promise((res,rej)=>{if(window.ceu)return res();const s=document.createElement("script");s.src="ceu.js";s.onload=()=>window.ceu?res():rej(new Error("sem ceu.js"));s.onerror=()=>{ceuJs=null;s.remove();rej(new Error("sem ceu.js"))};document.head.append(s)}));
+const trazCeu=()=>ceuJs||(ceuJs=new Promise((res,rej)=>{if(window.ceu||bibDentro("ceu.js")&&window.ceu)return res();const s=document.createElement("script");s.src="ceu.js";s.onload=()=>window.ceu?res():rej(new Error("sem ceu.js"));s.onerror=()=>{ceuJs=null;s.remove();rej(new Error("sem ceu.js"))};document.head.append(s)}));
 const lgDia=e=>{const d=pd(e&&e.date);return d&&d.d&&d.m&&d.y&&!d.q&&!d.a&&!d.raw?d:null},lgAno=e=>{const d=pd(e&&e.date);return d&&d.y&&!d.q&&!d.a&&!d.raw?d:null};
 const lgT=d=>Date.UTC(d.y,d.m-1,d.d)/864e5;
 // idade em anos: certa quando há as duas datas completas; com anos soltos fica «cerca de»
@@ -3823,7 +3831,7 @@ function lgHD(D){if(!window.ceu)return LG_SEM;const p=D.raiz,d=D.eu?lgDia(p.birt
 // procura só ONDE há caras, no próprio aparelho (rostos.js). Não diz de quem são. Com mais do que uma cara, quem escolhe é a pessoa.
 const porRever=()=>all().filter(p=>p.photo&&!enqDe(p)).sort(byBirth);
 let RV=null,rostosJs=null;
-const trazRostos=()=>rostosJs||(rostosJs=new Promise((res,rej)=>{if(window.acharRostos)return res();const s=document.createElement("script");s.src="rostos.js";s.onload=()=>res();s.onerror=()=>{rostosJs=null;s.remove();rej(new Error("sem rostos.js"))};document.head.append(s)}));
+const trazRostos=()=>rostosJs||(rostosJs=new Promise((res,rej)=>{if(window.acharRostos||bibDentro("rostos.js")&&window.acharRostos)return res();const s=document.createElement("script");s.src="rostos.js";s.onload=()=>res();s.onerror=()=>{rostosJs=null;s.remove();rej(new Error("sem rostos.js"))};document.head.append(s)}));
 // quem edita, e quem entra por um link de confiança
 const podeEnq=()=>canEdit||!!(online&&online.guest&&online.enq);
 function abreRever(id,deEditar){if(!podeEnq())return;const L=id?[id]:porRever().map(p=>p.id);
@@ -3932,7 +3940,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-tb]"),m=e.
 // Cada casa é um casal; os caminhos levam às casas dos pais dele e dela. Só lê a árvore, nunca grava.
 // O desenho está em casas.js (feito a partir de fontes-casas/), que não tem dados: os nomes saem daqui, da árvore já aberta.
 (function(){
-let js=null,cs=null;const traz=()=>js||(js=new Promise((res,rej)=>{if(window.CasasCodigo)return res();const s=document.createElement("script");s.src="casas.js";s.onload=()=>window.CasasCodigo?res():rej(new Error("sem casas.js"));s.onerror=()=>{js=null;s.remove();rej(new Error("sem casas.js"))};document.head.append(s)}));
+let js=null,cs=null;const traz=()=>js||(js=new Promise((res,rej)=>{if(window.CasasCodigo||bibDentro("casas.js")&&window.CasasCodigo)return res();const s=document.createElement("script");s.src="casas.js";s.onload=()=>window.CasasCodigo?res():rej(new Error("sem casas.js"));s.onerror=()=>{js=null;s.remove();rej(new Error("sem casas.js"))};document.head.append(s)}));
 const V=id=>P(id)&&!(S.activeView!=="ramo"&&HID.has(id))?id:null;
 // um objeto só entra na casa se a ficha o disser da própria pessoa: a frase tem de ser só o ofício («Era moleiro.»), para não apanhar o do pai ou do padrinho
 const OFI=[["enxada","uma enxada e um cesto","lavrador[a]?|agricultor[a]?|jornaleir[oa]|seareir[oa]|hortelão"],["serra","um cavalete com a serra","serrador"],["bancada","uma bancada","carpinteir[oa]|marceneir[oa]"],["mo","uma mó","moleir[oa]"],["forno","um forno","padeir[oa]|forneir[oa]"],["sapatos","uma banca de sapateiro","sapateir[oa]"],["bigorna","uma bigorna","ferreiro|ferrador|serralheiro"],["pano","uma mesa com pano e tesoura","costureir[oa]|alfaiate|modista"],["tear","um tear","tecel[ãa]o?|tecedeira|tecedor"],["pedra","pedra e um maço","pedreiro|canteiro"],["barro","uma roda de oleiro","oleir[oa]"],["barco","um barco","pescador[a]?|barqueiro"],["cadeira","uma cadeira de barbeiro","barbeiro"],["secretaria","uma secretária","professor[a]?"],["piano","um piano","pianista"]]

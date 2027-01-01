@@ -1,0 +1,22 @@
+name: Testes
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix "$RUNNER_TEMP/base" --ignore-scripts @electric-sql/pglite
+      - name: Nada privado no repositório
+        run: node testes/publico.test.mjs
+      - name: Base de dados
+        run: ls testes/*.test.mjs | grep -v publico | xargs -P 2 -I{} node {} "$RUNNER_TEMP/base"
+      - name: Página no navegador
+        run: node testes/navegador.mjs

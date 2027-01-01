@@ -1,0 +1,375 @@
+0 HEAD
+1 SOUR ARVORE_FAMILIA
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Anselmo /Salgueirinho/
+2 GIVN Anselmo
+2 SURN Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 1858
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 1931
+2 PLAC Salgueiral
+1 NOTE Fonte: óbito em Salgueiral, 1931, assento 14. Registo inventado para demonstração.
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Perpétua /Montalvinho/
+2 GIVN Perpétua
+2 SURN Montalvinho
+1 SEX F
+1 BIRT
+2 DATE 1863
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 1940
+2 PLAC Salgueiral
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Crispim /Ribeirães/
+2 GIVN Crispim
+2 SURN Ribeirães
+1 SEX M
+1 BIRT
+2 DATE 1861
+2 PLAC Fontanelas do Rio
+1 DEAT
+2 DATE 1919
+2 PLAC Fontanelas do Rio
+1 NOTE Barqueiro no rio.
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Leocádia /Fontainha/
+2 GIVN Leocádia
+2 SURN Fontainha
+1 SEX F
+1 BIRT
+2 DATE 1866
+2 PLAC Fontanelas do Rio
+1 DEAT
+2 DATE 1944
+2 PLAC Fontanelas do Rio
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Teodoro /Salgueirinho/
+2 GIVN Teodoro
+2 SURN Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1889
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 1961
+2 PLAC Salgueiral
+1 NOTE Fonte: batismo em Salgueiral, 1889, assento 22. Registo inventado para demonstração.
+2 CONT Moleiro. Conta-se que sabia as horas pelo som da água.
+1 FAMC @F1@
+1 FAMS @F3@
+0 @I6@ INDI
+1 NAME Felismina /Ribeirães/
+2 GIVN Felismina
+2 SURN Ribeirães
+1 SEX F
+1 BIRT
+2 DATE 4 OCT 1893
+2 PLAC Fontanelas do Rio
+1 DEAT
+2 DATE 1977
+2 PLAC Salgueiral
+1 NOTE Fonte: batismo em Fontanelas do Rio, 1893, assento 51. Registo inventado para demonstração.
+1 FAMC @F2@
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Zulmira /Salgueirinho/
+2 GIVN Zulmira
+2 SURN Salgueirinho
+1 SEX F
+1 BIRT
+2 DATE 1892
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 1970
+2 PLAC Salgueiral
+1 FAMC @F1@
+0 @I8@ INDI
+1 NAME Hermínio /Carrascalão/
+2 GIVN Hermínio
+2 SURN Carrascalão
+1 SEX M
+1 BIRT
+2 DATE 1890
+2 PLAC Porto
+1 DEAT
+2 DATE 1958
+2 PLAC Porto
+1 NOTE Tipógrafo.
+1 FAMS @F4@
+0 @I9@ INDI
+1 NAME Etelvina /Arcozinho/
+2 GIVN Etelvina
+2 SURN Arcozinho
+1 SEX F
+1 BIRT
+2 DATE 1896
+2 PLAC Braga
+1 DEAT
+2 DATE 1983
+2 PLAC Porto
+1 FAMS @F4@
+0 @I10@ INDI
+1 NAME Amadeu /Salgueirinho/
+2 GIVN Amadeu
+2 SURN Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 19 JUN 1921
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 2 NOV 1998
+2 PLAC Coimbra
+1 NOTE Fonte: batismo em Salgueiral, 1921, assento 9. Registo inventado para demonstração.
+2 CONT Professor primário. Guardava as cartas dos alunos numa caixa de bolachas.
+1 FAMC @F3@
+1 FAMS @F5@
+0 @I11@ INDI
+1 NAME Idalina /Carrascalão/
+2 GIVN Idalina
+2 SURN Carrascalão
+1 SEX F
+1 BIRT
+2 DATE 8 DEC 1926
+2 PLAC Porto
+1 DEAT
+2 DATE 14 JAN 2011
+2 PLAC Coimbra
+1 NOTE Costureira. Fez o próprio vestido de noiva.
+1 FAMC @F4@
+1 FAMS @F5@
+0 @I12@ INDI
+1 NAME Belmira /Salgueirinho/
+2 GIVN Belmira
+2 SURN Salgueirinho
+1 SEX F
+1 BIRT
+2 DATE 1924
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 2009
+2 PLAC Lisboa
+1 FAMC @F3@
+0 @I13@ INDI
+1 NAME Evaristo /Salgueirinho/
+2 GIVN Evaristo
+2 SURN Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 1929
+2 PLAC Salgueiral
+1 DEAT
+2 DATE 1991
+2 PLAC São Paulo
+1 NOTE Emigrou para o Brasil em 1953.
+1 FAMC @F3@
+0 @I14@ INDI
+1 NAME Gaspar /Olivaldo/
+2 GIVN Gaspar
+2 SURN Olivaldo
+1 SEX M
+1 BIRT
+2 DATE 1924
+2 PLAC Évora
+1 DEAT
+2 DATE 1999
+2 PLAC Évora
+1 NOTE Ferroviário.
+1 FAMS @F6@
+0 @I15@ INDI
+1 NAME Aurora /Trigalinho/
+2 GIVN Aurora
+2 SURN Trigalinho
+1 SEX F
+1 BIRT
+2 DATE 1930
+2 PLAC Beja
+1 DEAT
+2 DATE 2015
+2 PLAC Évora
+1 FAMS @F6@
+0 @I16@ INDI
+1 NAME Duarte /Carrascalão Salgueirinho/
+2 GIVN Duarte
+2 SURN Carrascalão Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 3 SEP 1955
+2 PLAC Coimbra
+1 FAMC @F5@
+1 FAMS @F7@
+0 @I17@ INDI
+1 NAME Lídia /Trigalinho Olivaldo/
+2 GIVN Lídia
+2 SURN Trigalinho Olivaldo
+1 SEX F
+1 BIRT
+2 DATE 17 FEB 1958
+2 PLAC Évora
+1 FAMC @F6@
+1 FAMS @F7@
+0 @I18@ INDI
+1 NAME Graça /Carrascalão Salgueirinho/
+2 GIVN Graça
+2 SURN Carrascalão Salgueirinho
+1 SEX F
+1 BIRT
+2 DATE 1952
+2 PLAC Coimbra
+1 FAMC @F5@
+1 FAMS @F9@
+0 @I19@ INDI
+1 NAME Vasco /Trigalinho Olivaldo/
+2 GIVN Vasco
+2 SURN Trigalinho Olivaldo
+1 SEX M
+1 BIRT
+2 DATE 1961
+2 PLAC Évora
+1 FAMC @F6@
+0 @I20@ INDI
+1 NAME Hélder /Montalvinho/
+2 GIVN Hélder
+2 SURN Montalvinho
+1 SEX M
+1 BIRT
+2 DATE 1950
+2 PLAC Viseu
+1 FAMS @F9@
+0 @I21@ INDI
+1 NAME Inês /Olivaldo Salgueirinho/
+2 GIVN Inês
+2 SURN Olivaldo Salgueirinho
+1 SEX F
+1 BIRT
+2 DATE 12 MAY 1984
+2 PLAC Coimbra
+1 FAMC @F7@
+1 FAMS @F8@
+0 @I22@ INDI
+1 NAME Tomé /Olivaldo Salgueirinho/
+2 GIVN Tomé
+2 SURN Olivaldo Salgueirinho
+1 SEX M
+1 BIRT
+2 DATE 30 JAN 1987
+2 PLAC Coimbra
+1 FAMC @F7@
+0 @I23@ INDI
+1 NAME Simão /Arcozinho/
+2 GIVN Simão
+2 SURN Arcozinho
+1 SEX M
+1 BIRT
+2 DATE 1982
+2 PLAC Lisboa
+1 FAMS @F8@
+0 @I24@ INDI
+1 NAME Mel /Salgueirinho Arcozinho/
+2 GIVN Mel
+2 SURN Salgueirinho Arcozinho
+1 SEX F
+1 BIRT
+2 DATE 2015
+2 PLAC Lisboa
+1 FAMC @F8@
+0 @I25@ INDI
+1 NAME Gil /Salgueirinho Arcozinho/
+2 GIVN Gil
+2 SURN Salgueirinho Arcozinho
+1 SEX M
+1 BIRT
+2 DATE 2018
+2 PLAC Lisboa
+1 FAMC @F8@
+0 @I26@ INDI
+1 NAME Noémia /Salgueirinho Montalvinho/
+2 GIVN Noémia
+2 SURN Salgueirinho Montalvinho
+1 SEX F
+1 BIRT
+2 DATE 1979
+2 PLAC Viseu
+1 FAMC @F9@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 1886
+2 PLAC Salgueiral
+1 CHIL @I5@
+1 CHIL @I7@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 MARR
+2 DATE 1889
+2 PLAC Fontanelas do Rio
+1 CHIL @I6@
+0 @F3@ FAM
+1 HUSB @I5@
+1 WIFE @I6@
+1 MARR
+2 DATE 7 FEB 1918
+2 PLAC Salgueiral
+1 CHIL @I10@
+1 CHIL @I12@
+1 CHIL @I13@
+0 @F4@ FAM
+1 HUSB @I8@
+1 WIFE @I9@
+1 MARR
+2 DATE 1920
+2 PLAC Porto
+1 CHIL @I11@
+0 @F5@ FAM
+1 HUSB @I10@
+1 WIFE @I11@
+1 MARR
+2 DATE 18 JUL 1950
+2 PLAC Porto
+1 CHIL @I16@
+1 CHIL @I18@
+0 @F6@ FAM
+1 HUSB @I14@
+1 WIFE @I15@
+1 MARR
+2 DATE 1954
+2 PLAC Évora
+1 CHIL @I17@
+1 CHIL @I19@
+0 @F7@ FAM
+1 HUSB @I16@
+1 WIFE @I17@
+1 MARR
+2 DATE 26 AUG 1981
+2 PLAC Coimbra
+1 CHIL @I21@
+1 CHIL @I22@
+0 @F8@ FAM
+1 HUSB @I23@
+1 WIFE @I21@
+1 MARR
+2 DATE 14 SEP 2013
+2 PLAC Lisboa
+1 CHIL @I24@
+1 CHIL @I25@
+0 @F9@ FAM
+1 HUSB @I20@
+1 WIFE @I18@
+1 MARR
+2 DATE 1976
+2 PLAC Coimbra
+1 CHIL @I26@
+0 TRLR
