@@ -4242,11 +4242,11 @@ function quadro(agora){raf=0;let vivo=false;
   mexe=vivo;desenhar(agora);if(emHolo()&&!lento){const d=agora-antes;if(d<400){demora=demora*.95+d*.05;if(++contas>90&&demora>45)lento=true}}antes=agora;if(vivo||emHolo()&&!lento&&!reduce.matches&&aberta())pedir()}
 let antes=0,demora=16,contas=0; // se o aparelho não aguentar, o holograma fica parado e só se mexe quando se roda
 let mexe=true,nomesEm="";const BAL=.024;
-function coloca(ord){const cos=Math.cos(yaw),tras=cos<0;for(const f of ord){f.pe=chao(f.at);f.to=chao(f.at,f.alt);f.h=f.pe.y-f.to.y;f.larg=Math.max(.140,Math.abs(cos));const k=!tras&&corteDe(f);f.mw=tras?f.h*.150:f.h*(k?k.l:RL)/2*f.larg;f.topo=tras?f.to.y:f.pe.y-f.h*(k?k.a:RA);if(!tras&&emCorpo()&&!(crianca(f)&&k)){f.mw=f.h*.155*f.larg;f.topo=f.to.y}else if(!tras&&k&&emDesv()&&!crianca(f)){f.mw=f.h*DV*.155*f.larg;f.topo=f.pe.y-f.h*.98}}} // mw: metade da largura; topo: a altura de cima
+function coloca(ord){const cos=Math.cos(yaw),tras=cos<0;for(const f of ord){f.pe=chao(f.at);f.to=chao(f.at,f.alt);f.h=f.pe.y-f.to.y;f.larg=Math.max(.140,Math.abs(cos));const k=!tras&&corteDe(f);f.mw=tras?f.h*.150:f.h*(k?k.l:RL)/2*f.larg;f.topo=tras?f.to.y:f.pe.y-f.h*(k?k.a:RA);if(!tras&&emCorpo()&&!(crianca(f)&&k)){f.mw=f.h*.155*f.larg;f.topo=f.to.y}else if(!tras&&emDesv()&&!crianca(f)&&!k.suave){f.mw=f.h*DV*.155*f.larg;f.topo=f.pe.y-f.h*.98}}} // mw: metade da largura; topo: a altura de cima
 function desenhar(agora=0){const H0=emHolo(),y0=yaw;
   if(H0){ // os nomes ficam onde a vista está; a cena balança muito pouco, para se ver a profundidade
     const ord=[...figs.values()].filter(f=>f.at.a>.004);coloca(ord);ord.sort((a,b)=>b.pe.d-a.pe.d);yaw+=BAL;for(const f of ord)f.bal=chao(f.at).x-f.pe.x;yaw=y0; // quanto cada um anda no balanço: os nomes contam com isso
-    const q=[hover,ord.length,ord.filter(f=>corteDe(f)).length,foco].join();if(mexe||q!==nomesEm||arrasto){etiquetas(ord);nomesEm=q}
+    const q=[hover,ord.length,ord.filter(f=>corteDe(f).foto).length,foco].join();if(mexe||q!==nomesEm||arrasto){etiquetas(ord);nomesEm=q}
     for(const f of ord)f.bx=f.pe.x;if(!reduce.matches&&!arrasto&&!lento)yaw+=BAL*Math.sin(agora/2300)}
   pinta(agora);
   if(H0){for(const f of figs.values())if(f.lb&&f.pe)f.lb.style.translate=`${(f.pe.x-f.bx||0).toFixed(1)}px 0`;yaw=y0}else for(const f of figs.values())if(f.lb&&f.lb.style.translate)f.lb.style.translate=""}
@@ -4281,7 +4281,10 @@ function pinta(agora){const c=cx2,T=tema(),H0=emHolo();c.clearRect(0,-TOPO,W,H+T
   };
   if(tras)ord.forEach(fio); // de costas, os fios passam por trás dos corpos
   for(const f of ord){if(!tras)fio(f);
-    const on=hover===f.id;let n=nevoa(f.at.g)*(1-v*.700);if(on)n*=.45;H0?luzes(c,f,on,n,agora,tras):(tras?decorpo:corteDe(f)?emDesv()&&!crianca(f)?desvanece:recortado:retrato)(c,f,on,n)}
+    const on=hover===f.id;let n=nevoa(f.at.g)*(1-v*.700);if(on)n*=.45;const pessoa=f=>H0?luzes(c,f,on,n,agora,tras):(tras?decorpo:emDesv()&&!crianca(f)&&!corteDe(f).suave?desvanece:recortado)(c,f,on,n);
+    // a fotografia acabou de chegar: a silhueta dá lugar à pessoa, sem saltos
+    const u=tras||reduce.matches||!corteDe(f).foto||!f.ft.nasce?1:Math.max(0,Math.min(1,(agora-f.ft.nasce)/600));if(u>=1){pessoa(f);continue}
+    const s={...f,ft:null,at:{...f.at,a:f.at.a*Math.min(1,2-2*u)}};coloca([s]);pessoa(s);if(u>0)pessoa({...f,at:{...f.at,a:f.at.a*Math.min(1,2*u)}});pedir()}
   if(H0)linhas(c,agora);else etiquetas(ord)}
 /* ---------- retratos: cada pessoa é uma fotografia de pé, com relevo; quem não tem fotografia fica em silhueta ---------- */
 const FW=300,FH=396,RL=.500,RA=.660; // tamanho do recorte; largura e altura do retrato, em partes da altura da pessoa
@@ -4316,7 +4319,7 @@ function relevo(r){const a=Math.max(-.780,Math.min(.780,Math.sin(yaw)));if(Math.
     g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,r.c)}
   g.bindTexture(g.TEXTURE_2D,r.tx);g.uniform1f(gl.a,a);g.drawArrays(g.TRIANGLE_STRIP,0,4);return gl.c}
 /* ---------- tamanho real: cada pessoa recortada do fundo da sua fotografia, de pé como uma figura de cartão ---------- */
-// O recorte é uma máscara feita à parte (photo_masks): só tira o fundo, não mexe na pessoa nem inventa o corpo. Sem máscara, fica o retrato com moldura.
+// O recorte é uma máscara feita à parte (photo_masks): só tira o fundo, não mexe na pessoa nem inventa o corpo. Enquanto a máscara não chega vê-se a silhueta; se não houver máscara, a fotografia fica com as bordas esfumadas. Nunca há molduras.
 const CARA=.215; // altura da cara em partes da altura da pessoa: assim todas as cabeças têm tamanho parecido
 const bustos=new Map();
 function busto(t,m){const T=tema(),k=t+m+(escuro()?1:0);let b=bustos.get(k);if(b)return b;const w=FW,h=FH,c=novo(w,h),x=c.getContext("2d"),q=w/(SW*.62);x.drawImage(sprite(t,m,false),(w-SW*q)/2,h*.04,SW*q,SH*q);esbate(x,w,h,0);b={c,l:.46,a:.46*h/w};bustos.set(k,b);return b}
@@ -4328,11 +4331,14 @@ function fazCorte(r,rec){const im=r.im,w=360,h=Math.round(w*im.height/im.width),
   const p=novo(w,h),z=p.getContext("2d");z.drawImage(im,0,0,w,h);z.globalCompositeOperation="destination-in";z.drawImage(m,0,0);
   x.globalAlpha=.55;for(let i=0;i<12;i++)x.drawImage(m,1.8*Math.cos(i*Math.PI/6),1.8*Math.sin(i*Math.PI/6));x.globalAlpha=1;x.drawImage(p,0,0);esbate(x,w,h,.07);
   // tamanho: pela cara; sem exageros quando a fotografia é só o rosto ou o corpo todo
-  let k=CARA/Math.max(.05,rec.h);k=Math.max(.44,Math.min(.80,k));const l=k*w/h;return{c,a:k*Math.min(1,.86/l),l:Math.min(l,.86),tx:null}}
-function corteDe(f){if(!f.ft||f.p.un)return busto(f.t,f.p.un?"vazio":"cor");const r=f.ft,rec=RECORTES[f.p.id];if(!r.im||!rec)return null;
-  if(!rec.im){rec.im=new Image();rec.im.onload=()=>{rec.ok=true;pedir()};rec.im.src=rec.m;return null}if(!rec.ok)return null;
-  if(r.rec!==rec){r.rec=rec;r.corte=fazCorte(r,rec)}return r.corte}
-function recortado(c,f,on,n){const k=corteDe(f),a=f.at.a,w=f.mw*2,h=f.pe.y-f.topo,X=f.pe.x-f.mw,im=f.ft&&!f.p.un?relevo(k):k.c,esc=escuro();c.save();
+  let k=CARA/Math.max(.05,rec.h);k=Math.max(.44,Math.min(.80,k));const l=k*w/h;return{c,a:k*Math.min(1,.86/l),l:Math.min(l,.86),tx:null,foto:true}}
+function esfumada(r){const c=novo(FW,FH),x=c.getContext("2d");x.drawImage(r.c,0,0);x.globalCompositeOperation="destination-in";x.translate(FW/2,FH*.47);x.scale(FW*.50,FH*.47);const g=x.createRadialGradient(0,0,0,0,0,1);for(const[q,v]of[[0,1],[.60,1],[.78,.62],[.90,.20],[1,0]])g.addColorStop(q,`rgba(0,0,0,${v})`);x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.3);return{c,a:RA,l:RL,tx:null,foto:true,suave:true}}
+// o que se desenha de cada pessoa. «foto»: já é a fotografia e não a silhueta
+function corteDe(f){const sil=()=>busto(f.t,f.p.un?"vazio":"cor");if(!f.ft||f.p.un)return sil();const r=f.ft,rec=RECORTES[f.p.id];
+  if(rec&&!rec.im){rec.im=new Image();rec.im.onload=()=>{rec.ok=true;pedir()};rec.im.onerror=()=>{rec.mau=true;pedir()};rec.im.src=rec.m}
+  if(!r.im||(rec?!rec.ok&&!rec.mau:recEsp.has(f.p.id))){r.esperou=true;return sil()}
+  const m=rec&&rec.ok?rec:null;if(!r.corte||r.rec!==m){larga1(r);r.rec=m;r.corte=m?fazCorte(r,m):esfumada(r);if(r.esperou){r.esperou=false;r.nasce=performance.now()}}return r.corte}
+function recortado(c,f,on,n){const k=corteDe(f),a=f.at.a,w=f.mw*2,h=f.pe.y-f.topo,X=f.pe.x-f.mw,im=k.foto?relevo(k):k.c,esc=escuro();c.save();
   // luz por trás de cada pessoa, para se separar de quem está atrás
   const R=h*.62,g=c.createRadialGradient(f.pe.x,f.topo+h*.45,0,f.pe.x,f.topo+h*.45,R),lz=on?.5:esc?.30:.55;g.addColorStop(0,`rgba(${esc?"20,16,11":"250,244,232"},${lz*1.5})`);g.addColorStop(1,`rgba(${esc?"20,16,11":"250,244,232"},0)`);c.globalAlpha=a*(f.p.un?.4:1);c.fillStyle=g;c.fillRect(f.pe.x-R,f.topo+h*.45-R,2*R,2*R);
   c.globalAlpha=a*(1-n*(f.p.un?.35:.62));c.imageSmoothingQuality="high";if(on)c.filter="brightness(1.08)";c.drawImage(im,X,f.topo,w,h);c.restore()}
@@ -4371,7 +4377,7 @@ function sobeLuz(k,y){let m=subidas.get(k);if(m&&m.tom===tom)return m;m=novo(SW,
   x.globalCompositeOperation="destination-out";g=x.createLinearGradient(0,SH,0,y);g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(.6,"rgba(0,0,0,.18)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,SW,SH);subidas.set(k,m);return m}
 // junta a fotografia ao corpo desenhado: a cara dá o tamanho, os ombros dão a largura e a roupa dá o tom
 const CARAC=.150;
-function corpoDe(f){const r=f.ft,k=r&&r.corte;if(!k||f.p.un||corteDe(f)!==k)return null;if(k.corpo)return k.corpo;
+function corpoDe(f){const r=f.ft,k=r&&r.corte;if(!k||k.suave||f.p.un||corteDe(f)!==k)return null;if(k.corpo)return k.corpo;
   const w=k.c.width,h=k.c.height,d=k.c.getContext("2d").getImageData(0,0,w,h).data,al=(x,y)=>d[(y*w+x)*4+3],fila=y=>{let a=-1,b=-1;for(let x=0;x<w;x+=2)if(al(x,y)>120){if(a<0)a=x;b=x}return a<0?null:[a,b]};
   let y0=0;while(y0<h-1&&!fila(y0))y0+=2;const fc=Math.max(.05,r.rec.h)*h;let e=CARAC/fc; // e: partes da altura da pessoa por ponto da fotografia
   e=Math.min(e,.62/w);const F=fila(Math.min(h-1,Math.round(y0+fc*.6)))||[0,w],cx=(F[0]+F[1])/2,alt=(h-y0)*e,ys=Math.round(y0+(h-y0)*.74),O=fila(ys)||F,larg=(O[1]-O[0])*e;
@@ -4395,7 +4401,7 @@ function luzesCorpo(c,f,on,n){const un=f.p.un,a=f.at.a*(un?.42:1)*(1-n*.5)*(on?1
   if(q){const L0=emLuz(f.ft.corte.c),pw=q.w*f.h*f.larg;camada(c,f,L0,f.ft.corte.c,f.pe.x+q.x*f.h*f.larg,f.to.y+q.y*f.h,pw,q.h*f.h,a,un,relevo(L0))}c.restore()}
 function luzes(c,f,on,n,agora,tras){if(!tras&&inteiro&&!crianca(f))return luzesCorpo(c,f,on,n);const T=HOLO[tom],un=f.p.un,a=f.at.a*(un?.42:1)*(1-n*.5)*(on?1.15:1);let src,w,h,X,Y,foto=false;
   if(tras){const k=f.h/(SH-24);w=SW*k*(.550+.450*f.larg);h=SH*k;X=f.pe.x-w/2;Y=f.to.y-16*k;src=sprite(f.t,un?"vazio":"cor",true)}
-  else{let k=corteDe(f);if(!k)k=busto(f.t,un?"vazio":"cor");foto=!!(f.ft&&!un&&k===f.ft.corte);w=f.mw*2;h=f.pe.y-f.topo;X=f.pe.x-f.mw;Y=f.topo;src=k.c}
+  else{const k=corteDe(f);foto=!!k.foto;w=f.mw*2;h=f.pe.y-f.topo;X=f.pe.x-f.mw;Y=f.topo;src=k.c}
   const L0=emLuz(src),s=Math.sin(yaw);c.save();c.imageSmoothingQuality="high";
   // tapa um pouco quem está atrás, para as caras não se misturarem
   if(!un){c.globalAlpha=Math.min(1,a)*.80;c.drawImage(sombraDe(src),X,Y,w,h)}
@@ -4409,8 +4415,9 @@ let grelha=null;
 function linhas(c,agora){if(!grelha||grelha.t!==tom){const g=novo(4,3),x=g.getContext("2d");x.fillStyle="rgba(0,6,14,.21)";x.fillRect(0,0,4,1);grelha={p:c.createPattern(g,"repeat"),t:tom}}
   c.save();c.fillStyle=grelha.p;c.fillRect(0,-TOPO,W,H+TOPO);const T=HOLO[tom],y=((agora/7500)%1.25-.12)*H,g=c.createLinearGradient(0,y-46,0,y+14);g.addColorStop(0,`rgba(${T.r},0)`);g.addColorStop(.8,`rgba(${T.r},.085)`);g.addColorStop(1,`rgba(${T.r},0)`);c.globalCompositeOperation="lighter";c.fillStyle=g;c.fillRect(0,y-46,W,60);c.restore()}
 // pede as máscaras de quem está à vista, uma vez por pessoa
-const recPed=new Set();async function pedeRecortes(){if(!online)return;const ids=[...figs.values()].filter(f=>f.p.id&&!f.p.un&&P(f.p.id)&&P(f.p.id).photo&&!recPed.has(f.p.id)).map(f=>f.p.id);if(!ids.length)return;ids.forEach(k=>recPed.add(k));
-  try{const{data,error}=await sb.rpc("fotos_recortes",{p_token:online.token||null,p_ids:ids});if(error||!data||typeof data!=="object")return;Object.entries(data).forEach(([k,x])=>{if(x&&/^data:image\/(png|webp|jpeg);base64,/.test(x.m)&&x.h>0)RECORTES[k]={m:x.m,h:+x.h}});pedir()}catch(e){}}
+const recPed=new Set(),recEsp=new Set(); // recEsp: pedidas e ainda sem resposta; ao fim de 8 segundos deixa-se de esperar
+async function pedeRecortes(){if(!online)return;const ids=[...figs.values()].filter(f=>f.p.id&&!f.p.un&&P(f.p.id)&&P(f.p.id).photo&&!recPed.has(f.p.id)).map(f=>f.p.id);if(!ids.length)return;ids.forEach(k=>{recPed.add(k);recEsp.add(k)});const chega=()=>{ids.forEach(k=>recEsp.delete(k));pedir()};setTimeout(chega,8000);
+  try{const{data,error}=await sb.rpc("fotos_recortes",{p_token:online.token||null,p_ids:ids});if(error||!data||typeof data!=="object")return;Object.entries(data).forEach(([k,x])=>{if(x&&/^data:image\/(png|webp|jpeg);base64,/.test(x.m)&&x.h>0)RECORTES[k]={m:x.m,h:+x.h}})}catch(e){}finally{chega()}}
 // a mesma pessoa de pé, maior do que o corpo inteiro do holograma: abaixo dos ombros é um desenho no tom da roupa, que se desfaz antes dos pés
 const DV=1.42,desvs=new WeakMap();
 function some(k,a,b){let m=desvs.get(k);if(m)return m;m=novo(k.width,k.height);const x=m.getContext("2d");x.drawImage(k,0,0);x.globalCompositeOperation="destination-out";const g=x.createLinearGradient(0,a,0,b);for(const[q,v]of[[0,0],[.25,.16],[.5,.46],[.75,.80],[1,1]])g.addColorStop(q,`rgba(0,0,0,${v})`);x.fillStyle=g;x.fillRect(0,a,m.width,m.height-a+1);desvs.set(k,m);return m}
@@ -4421,18 +4428,6 @@ function desvanece(c,f,on,n){const un=f.p.un,q=corpoDe(f),a=f.at.a*(1-n*(un?.35:
 // de costas não há fotografia possível: volta a figura de pé, desenhada
 function decorpo(c,f,on,n){const k=f.h/(SH-24),w=SW*k*(.550+.450*f.larg),h=SH*k,x=f.pe.x-w/2,y=f.to.y-16*k,a=f.at.a,p=m=>c.drawImage(sprite(f.t,m,true),x,y,w,h);
   if(f.p.un){c.globalAlpha=a*(1-n*.350);p("vazio")}else{c.globalAlpha=a;p("cor");c.globalAlpha=a*n;p("fog")}c.globalAlpha=1}
-function retrato(c,f,on,n){const esc=escuro(),T=tema(),a=f.at.a,w=f.mw*2,h=f.pe.y-f.topo,X=f.pe.x-f.mw,Y=f.topo,m=Math.max(1,f.h*.018),ra=Math.min(f.mw,f.h*.055),un=f.p.un,
-   dentro=()=>{c.beginPath();c.roundRect(X+m,Y+m,Math.max(1,w-2*m),h-2*m,Math.max(0,Math.min(f.mw-m,ra-m)))};
-  c.save();c.globalAlpha=a*(un?1-n*.350:1);c.beginPath();c.roundRect(X,Y,w,h,ra);
-  if(un){c.fillStyle=T.void1;c.fill();c.setLineDash([3,3]);c.lineWidth=1.200;c.strokeStyle=T.voidLine;c.stroke();c.setLineDash([])}
-  else{c.fillStyle=on?(esc?"#FFFFFF":"#7A5C2B"):esc?"#E3D6BE":"#FFFDF8";c.shadowColor="rgba(0,0,0,.350)";c.shadowBlur=f.h*.050;c.fill();c.shadowColor="transparent"}
-  dentro();c.clip();if(!un){c.fillStyle=esc?"#2A231A":"#EADFCB";c.fillRect(X,Y,w,h)}
-  const r=!un&&f.ft&&f.ft.c;
-  if(r)c.drawImage(relevo(f.ft),X+m,Y+m,w-2*m,h-2*m);
-  else{const q=h/(SH*.420),sw=SW*q*f.larg;c.drawImage(sprite(f.t,un?"vazio":"cor",false),f.pe.x-sw/2,Y+h*.110,sw,SH*q)}
-  if(!un){c.globalAlpha=a*n*(r?.400:.620);c.fillStyle=T.fog;c.fillRect(X,Y,w,h);
-    c.globalAlpha=a;c.fillStyle=(f.p.sexo==="M"?T.m:T.f)[0];c.fillRect(X,f.pe.y-m*2.200,w,m*2.200)}
-  c.restore()}
 function toca(a,b,m){return a[0]<b[2]-m&&a[2]>b[0]+m&&a[1]<b[3]-m&&a[3]>b[1]+m}
 const folga=(f,o)=>emHolo()&&!reduce.matches&&!lento?Math.abs((o.bal||0)-(f.bal||0)):0;
 const DESVIO=[0,4,-4,8,-8,13,-13,18,-18,24,-24,30,-30];
