@@ -1116,6 +1116,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // o que muda de família para família vem de familia.json (ver montar.mjs); sem isso, vale o que está aqui escrito
 const FAM=(()=>{try{return JSON.parse($("#familia").textContent)||{}}catch(e){return{}}})();
+// por baixo do nome; «demonstracao» é a ficha que só existe na família inventada, e desaparece quando alguém traz a sua
+const subTitulo=n=>(FAM.demonstracao&&P(FAM.demonstracao)?"Demonstração · família inventada":"Arquivo de família"+(n?" · "+n+" pessoas":""));
 const NOME=FAM.nome||"Árvore da família";
 // Aberta de um ficheiro, cada ficheiro tem a sua memória: duas árvores no mesmo computador não se tapam uma à outra.
 const LS="arvore-familia-v1"+(location.protocol==="file:"?":"+location.pathname:"");
@@ -1683,7 +1685,7 @@ function casaDe(){if(inicioTudo)return{tudo:true,tem:()=>true,meu:()=>true,par:(
   const F=minhaFamilia(),C=new Set();spousesOf(S.me).filter(x=>(marriage(S.me,x)||{}).status!=="divorciados").forEach(x=>minhaFamilia(x).forEach((m,id)=>{if(!F.has(id))C.add(id)}));
   return{tem:id=>F.has(id)||C.has(id),meu:id=>F.has(id),par:id=>C.has(id),perto:id=>F.get(id)===true}}
 function renderHome(){const tds=all(),el=$("#homeEl");CASA=comMemo(casaDe);const ps=tds.filter(p=>CASA.tem(p.id));
-  const bs=$("#brandSub");if(bs)bs.textContent=tds.length?"Arquivo de família · "+tds.length+" pessoas":"Arquivo de família";
+  const bs=$("#brandSub");if(bs)bs.textContent=subTitulo(tds.length);
   if(!tds.length){el.innerHTML=`<div class="empty"><h2>Ainda sem pessoas</h2><p>Importe o GEDCOM do MyHeritage no separador Dados, ou comece por adicionar uma pessoa.</p></div>`;return}
   const faces=ps.filter(p=>p.photo).sort(byBirth);
   const gset=new Set();if(ps.length)(()=>{const g={},f=CASA.tudo||!P(S.me)?focusId():S.me;const q=[f];g[f]=0;while(q.length){const x=q.shift();[...parentsOf(x).map(y=>[y,-1]),...kidsOf(x).map(k=>[k.id,1]),...spousesOf(x).map(y=>[y,0])].forEach(([y,d])=>{if(!(y in g)&&CASA.tem(y)){g[y]=g[x]+d;q.push(y)}})}Object.values(g).forEach(v=>gset.add(v))})();
@@ -1794,7 +1796,7 @@ let porVer=new Set();
 const paneOn=id=>$("#"+id).classList.contains("on");
 function verPane(t){if(!porVer.delete(t))return;comMemo(()=>t==="home"?renderHome():renderList())}
 function render(){relCache.clear();NOMES=null;const me=P(S.me);$("#who").innerHTML=me?`${avatar(me)}<span>${esc(me.given||nm(me))}</span>`:`<span>Quem sou eu?</span>`;$("#who").className="who"+(me?" s-"+me.sex:"");$("#who").setAttribute("aria-label",me?"Sobre mim: "+nm(me):"Quem sou eu");
-  comMemo(()=>{renderTree();renderAniv();const bs=$("#brandSub");if(bs)bs.textContent=all().length?"Arquivo de família · "+all().length+" pessoas":"Arquivo de família"});
+  comMemo(()=>{renderTree();renderAniv();const bs=$("#brandSub");if(bs)bs.textContent=subTitulo(all().length)});
   porVer=new Set(["home","people"]);["home","people"].forEach(t=>{if(paneOn(t))verPane(t)})}
 
 /* ---------- sheet ---------- */

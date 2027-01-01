@@ -2,9 +2,12 @@
 
 **Um arquivo de família privado: quem é quem, as fotografias, as terras e as histórias.** Cada família tem o seu site e a sua base de dados. Este projeto não traz dados de ninguém.
 
+### [Experimentar agora, no navegador →](https://joaosanto.github.io/arvore-familias/)
+Uma família inventada, sem instalar nada e sem conta. Pode mudar o que quiser: fica só no seu navegador.
+
 ![A árvore da família de demonstração](docs/imagens/arvore.jpg)
 
-> *In English:* a private family tree website, self-hosted, one site and one database per family. The interface is in European Portuguese for now; an English version is being considered.
+> *In English:* [try the demo](https://joaosanto.github.io/arvore-familias/). A private family tree website, self-hosted, one site and one database per family. The interface is in European Portuguese for now; an English version is being considered.
 
 ## O que faz
 As famílias guardam a sua história em sítios soltos: uma caixa de fotografias, um caderno, a memória de uma avó. Este projeto junta tudo num sítio que é da família, e não de uma empresa.
@@ -37,8 +40,10 @@ Com a árvore online, a família entra com conta, envia pedidos de alteração p
 
 *As pessoas das imagens são inventadas e os retratos são desenhos.*
 
-## Experimentar em dois minutos
-Só precisa do [Node.js](https://nodejs.org). Não precisa de contas.
+## Experimentar
+**No navegador:** [abra a demonstração](https://joaosanto.github.io/arvore-familias/). Vê-se melhor num computador.
+
+**No seu computador:** só precisa do [Node.js](https://nodejs.org). Não precisa de contas.
 
 ```bash
 git clone https://github.com/joaosanto/arvore-familias.git

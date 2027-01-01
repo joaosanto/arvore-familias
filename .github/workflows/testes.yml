@@ -20,3 +20,25 @@ jobs:
         run: ls testes/*.test.mjs | grep -v publico | xargs -P 2 -I{} node {} "$RUNNER_TEMP/base"
       - name: Página no navegador
         run: node testes/navegador.mjs
+      - name: Montar a demonstração
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node montar.mjs --exemplo && rm demonstracao/publicar/vercel.json
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: demonstracao/publicar
+  # a família inventada, em joaosanto.github.io/arvore-familias; só sai com os testes todos certos
+  demonstracao:
+    needs: testes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5

@@ -19,7 +19,7 @@ await C("Runtime.enable"); await C("Page.enable"); await C("Emulation.setDeviceM
 
 // 1. um só ficheiro, sozinho numa pasta, tem tudo
 const um = faz("oferta.html", A); await abre(um);
-ok(await js("return all().length") === 26, "a demonstração abre com 26 pessoas"); ok(await js("return document.querySelector('header h1').textContent") === fam.nome, "nome da família no topo"); ok((await js("return document.querySelector('#projeto a').href")).startsWith("https://github.com/"), "ligação ao projeto");
+ok(await js("return all().length") === 26, "a demonstração abre com 26 pessoas"); ok((await js("return document.querySelector('#brandSub').textContent")).startsWith("Demonstração"), "diz que é uma demonstração"); ok(await js("return document.querySelector('header h1').textContent") === fam.nome, "nome da família no topo"); ok((await js("return document.querySelector('#projeto a').href")).startsWith("https://github.com/"), "ligação ao projeto");
 ok(await js(ecra("Casas") + "return !!window.CasasCodigo"), "casas dentro do ficheiro"); ok(await js("await trazCeu();return !!window.ceu"), "céu dentro do ficheiro"); ok(await js("await trazRostos();return !!window.acharRostos"), "caras dentro do ficheiro");
 // 2. o ficheiro que se guarda, para oferecer, abre igual
 const copia = await js("await juntaBibs();return currentHtml(5)"); ok(copia.length > 1e6, "cópia completa"); await abre(faz("copia.html", null, copia));
@@ -29,7 +29,7 @@ await js('P("g1").notes="mudei aqui";save()'); await abre(um); ok(await js('retu
 // 4. importar
 const vazia = faz("vazia.html"); await abre(vazia); ok(await js("return all().length") === 0, "começa vazia");
 ok(await js(entra("jsonIn", "a.json", rd("exemplos/arvore-simples.json")) + "return all().length+nm(P('filha'))+P('filha').father") === "3Graça Carrascalão Salgueirinhoavo", "importa o exemplo .json");
-ok(await js(entra("gedIn", "a.ged", rd("exemplos/arvore.ged")) + "return all().length") === 26, "importa o exemplo GEDCOM"); ok(await js("const a=all().find(p=>p.given==='Inês'),b=parentsOf(a.id).map(x=>nm(P(x))).sort().join();return b") === "Duarte Carrascalão Salgueirinho,Lídia Trigalinho Olivaldo", "pais certos no GEDCOM");
+ok(await js(entra("gedIn", "a.ged", rd("exemplos/arvore.ged")) + "return all().length") === 26, "importa o exemplo GEDCOM"); ok((await js("return document.querySelector('#brandSub').textContent")).startsWith("Arquivo"), "com outra família já não diz demonstração"); ok(await js("const a=all().find(p=>p.given==='Inês'),b=parentsOf(a.id).map(x=>nm(P(x))).sort().join();return b") === "Duarte Carrascalão Salgueirinho,Lídia Trigalinho Olivaldo", "pais certos no GEDCOM");
 ok(await js(entra("jsonIn", "a.json", '{"nada":1}') + "return all().length") === 26, "um ficheiro errado não apaga a árvore");
 // 5. guardada a partir de um site, a cópia também leva tudo
 const srv = createServer((q, r) => { const f = q.url.slice(1); if (["casas.js", "ceu.js", "rostos.js"].includes(f)) return r.end(rd(f)); if (f) { r.writeHead(404); return r.end() } r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(rd("index.html")) }); await new Promise(r => srv.listen(0, "127.0.0.1", r)); await abre(`http://127.0.0.1:${srv.address().port}/`);

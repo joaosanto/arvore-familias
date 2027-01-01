@@ -9,6 +9,7 @@ Código comum a todas as famílias: `index.html`, sem compilação. Responder em
 - Dados reais só em `testes/dados/` (fora do git). Exemplos sempre inventados.
 - Antes de cada commit: `node testes/publico.test.mjs` (nada privado) e `node testes/navegador.mjs` (a página). Um `<!--` ou um fecho de script escrito no código parte a página inteira.
 - Sem base, a página é um só ficheiro: as bibliotecas vão em blocos `bib-…` (`bibDentro`, `juntaBibs`, `montar.mjs`). Uma biblioteca nova entra em `BIBS`, nos dois sítios.
+- Demonstração pública: https://joaosanto.github.io/arvore-familias/ (família inventada). Sai sozinha a cada envio para `main`, depois dos testes (`.github/workflows/testes.yml`); nunca leva dados de uma família.
 - Apresentação: `README.md`; guias em `docs/`; família inventada em `exemplos/` (`node exemplos/fazer-exemplo.mjs`).
 - Pesquisa de antepassados: [PESQUISA.md](PESQUISA.md).
 - As notas abaixo explicam porque o código é como é. As datas são de quando cada parte foi feita.
